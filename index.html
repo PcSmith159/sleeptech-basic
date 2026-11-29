@@ -140,13 +140,17 @@ const IMG={
  csb:()=>{const e=t=>{const p=(t+10)%60;return p<20?.03:Math.sin(Math.PI*(p-20)/40)**1.5};return trace({D:240,tick:30,ch:[{l:'Flow',f:t=>sin(.4,t)*e(t)},{l:'Chest',f:t=>sin(.4,t)*e(t)*.8},{l:'Abdomen',f:t=>sin(.4,t)*e(t)*.8}],ann:[{k:'span',t0:20,t1:80,c:0,s:'≈60 วินาที'}]})},
  hypop:()=>{const ev=t=>win(t,20,34);return trace({D:60,tick:10,ch:[{l:'N-Press',f:t=>sin(.27,t)*(ev(t)?.5:.85)},{l:'Thermal',f:t=>sin(.27,t)*(ev(t)?.6:.85)},{l:'Chest',f:t=>sin(.27,t)*.75},{l:'SpO2',f:t=>.45-(t<28?0:t<40?(t-28)/12*.6:Math.max(0,.6-(t-40)/6*.6)),col:ACC}],ann:[{k:'span',t0:20,t1:34,c:0,s:'14 วินาที · ลด 40%'},{k:'txt',t:4,c:3,s:'95%',dy:12,a:'start'},{k:'txt',t:40,c:3,s:'92%',dy:36}]})},
  plm:()=>{const L=[20,40,65,165],lm=t=>L.reduce((a,m)=>a+(win(t,m,m+1.6)?band(20,60,6,m)(t)*.9:0),0);return trace({D:180,tick:30,ch:[{l:'L-Leg',f:t=>lm(t)+band(20,60,6,61)(t)*.04},{l:'R-Leg',f:t=>band(20,60,6,62)(t)*.04}],ann:[{k:'span',t0:20,t1:40,c:0,s:'20 s'},{k:'span',t0:40,t1:65,c:0,s:'25 s'},{k:'span',t0:65,t1:165,c:0,s:'100 s'}]})},
+ blink:()=>{const bl=t=>[1.4,3.3,5.1,7.6,9.0].reduce((a,m)=>a+1.0*gs(t,m,.12),0);return trace({D:10,tick:1,ch:[{l:'E1-M2',f:t=>bl(t)+band(15,30,6,71)(t)*.05},{l:'E2-M2',f:t=>-bl(t)+band(15,30,6,72)(t)*.05},{l:'O2-M1',f:t=>band(14,25,9,73)(t)*.25},{l:'Chin',f:t=>band(20,40,8,74)(t)*.4}]})},
+ sweat:()=>trace({D:30,tick:5,ch:[['F4-M1',0],['C4-M1',1.3],['O2-M1',2.4]].map(([l,p],i)=>({l,f:t=>band(3,9,9,81+i)(t)*.2+.8*sin(.28,t,p)+.35*sin(.13,t,p*2)}))}),
+ line50:()=>trace({D:1,tick:.25,ch:[{l:'F4-M1',f:t=>band(3,9,9,91)(t)*.35},{l:'C4-M1',f:t=>band(3,9,9,92)(t)*.35+.55*sin(50,t)},{l:'O2-M1',f:t=>band(3,9,9,93)(t)*.35}]}),
+ ecgart:()=>{const R=[.6,1.7,2.8,3.9,5.0,6.1,7.2,8.3,9.4],ecg=t=>R.reduce((a,m)=>a+1.1*gs(t,m,.025)-.25*gs(t,m+.05,.03)+.25*gs(t,m+.3,.08),0);return trace({D:10,tick:1,ch:[{l:'C4-M1',f:t=>band(3,9,9,95)(t)*.3+.9*R.reduce((a,m)=>a+gs(t,m,.025),0)},{l:'O2-M1',f:t=>band(3,9,9,96)(t)*.3+.8*R.reduce((a,m)=>a+gs(t,m,.025),0)},{l:'ECG',f:ecg,col:''+ACC+''}]})},
  hypno:()=>{const lv={W:16,R:34,N1:52,N2:70,N3:88},seq=[['W',0,20],['N1',20,30],['N2',30,55],['N3',55,80],['N2',80,100],['W',100,104],['N2',104,110],['R',110,128],['N2',128,170],['N3',170,185],['N2',185,225],['R',225,250],['N2',250,300],['R',300,330],['N2',330,380],['R',380,420],['N2',420,460],['W',460,480]];
    const W=720,LX=40,x=m=>LX+m/480*(W-LX-10);let d='',r='';seq.forEach(([s,a,b],i)=>{d+=(i?'L':'M')+x(a).toFixed(1)+' '+lv[s]+'L'+x(b).toFixed(1)+' '+lv[s];if(s==='R')r+='<line x1="'+x(a)+'" x2="'+x(b)+'" y1="'+lv[s]+'" y2="'+lv[s]+'" stroke="'+ACC+'" stroke-width="5"/>'});
    let g=Object.entries(lv).map(([k,y])=>'<text x="4" y="'+(y+4)+'" font-size="12" fill="var(--mute)">'+k+'</text>').join('');
    for(let m=0;m<=480;m+=60)g+='<line x1="'+x(m)+'" x2="'+x(m)+'" y1="8" y2="96" stroke="var(--grid)"/><text x="'+x(m)+'" y="112" font-size="11" text-anchor="middle" fill="var(--mute)">'+String((22+m/60)%24).padStart(2,'0')+':00</text>';
    return '<svg class="trace" viewBox="0 0 720 120" role="img" aria-label="Hypnogram">'+g+'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="1.4"/>'+r+'<text x="'+x(0)+'" y="10" font-size="11" fill="'+ACC+'">ปิดไฟ 22:00</text></svg>'}
 };
-const CAP={spindle:'Epoch ช่วง 10 วินาที',kcomplex:'Epoch ช่วง 10 วินาที',alpha:'ผู้ป่วยหลับตา · ช่วง 10 วินาที จาก epoch เดียว',rem:'1 epoch (30 วินาที)',n3calc:'1 epoch (30 วินาที) · กรอบ = slow wave 0.5–2 Hz สูง >75 µV',osa:'ช่วง 60 วินาที',central:'ช่วง 60 วินาที',mixed:'ช่วง 60 วินาที',csb:'ช่วง 4 นาที · ผู้ป่วยหัวใจล้มเหลว',hypop:'ช่วง 60 วินาที · ไม่พบ arousal ใน EEG',plm:'ช่วง 3 นาที · แต่ละ LM ยาว 1.6 วินาที amplitude ผ่านเกณฑ์',hypno:'Hypnogram ทั้งคืน (แถบส้ม = Stage R)'};
+const CAP={spindle:'Epoch ช่วง 10 วินาที',kcomplex:'Epoch ช่วง 10 วินาที',alpha:'ผู้ป่วยหลับตา · ช่วง 10 วินาที จาก epoch เดียว',rem:'1 epoch (30 วินาที)',n3calc:'1 epoch (30 วินาที) · กรอบ = slow wave 0.5–2 Hz สูง >75 µV',osa:'ช่วง 60 วินาที',central:'ช่วง 60 วินาที',mixed:'ช่วง 60 วินาที',csb:'ช่วง 4 นาที · ผู้ป่วยหัวใจล้มเหลว',hypop:'ช่วง 60 วินาที · ไม่พบ arousal ใน EEG',plm:'ช่วง 3 นาที · แต่ละ LM ยาว 1.6 วินาที amplitude ผ่านเกณฑ์',hypno:'Hypnogram ทั้งคืน (แถบส้ม = Stage R)',blink:'ผู้ป่วยลืมตา · ช่วง 10 วินาที',sweat:'1 epoch (30 วินาที) · ห้องตรวจอุณหภูมิสูง',line50:'ช่วง 1 วินาที',ecgart:'ช่วง 10 วินาที'};
 
 /* ---------- Question banks: E = ง่าย (ถามตรง), H = ยาก (หลอก/คำนวณ/case) ---------- */
 const E=[
@@ -219,6 +223,111 @@ const H=[
 ].map(r=>mk('H',r));
 function mk(d,[t,q,o,e,img]){return {d,t,q,o,e,img}}
 
+const E2=[
+['Physiology','ในผู้ใหญ่ปกติ วงจร NREM–REM หนึ่งรอบยาวประมาณเท่าใด?',['90–110 นาที','30–45 นาที','3–4 ชั่วโมง','10–20 นาที'],'คืนหนึ่งมีประมาณ 4–6 รอบ'],
+['Physiology','Stage N3 พบมากในช่วงใดของคืน?',['ช่วงหนึ่งในสามแรกของคืน','ช่วงก่อนตื่นนอน','กระจายเท่ากันทั้งคืน','เฉพาะหลังตี 4'],'ส่วน REM จะยาวขึ้นในช่วงท้ายของคืน'],
+['Physiology','ในผู้ใหญ่ Stage N2 คิดเป็นสัดส่วนประมาณเท่าใดของ TST?',['45–55%','5–10%','20–25%','75–90%'],'N1 ~2–5%, N3 ~13–23%, REM ~20–25%'],
+['Physiology','ข้อใดเป็นลักษณะของ REM sleep?',['กล้ามเนื้อลายส่วนใหญ่อ่อนแรง (atonia) และฝันชัด','กล้ามเนื้อตึงตัวสูงสุดของคืน','หัวใจและการหายใจสม่ำเสมอที่สุด','พบ slow wave เด่น'],'ใน REM การหายใจและหัวใจไม่สม่ำเสมอ'],
+['Physiology','ฮอร์โมนที่หลั่งมากช่วง slow wave sleep คือ?',['Growth hormone','Cortisol','Adrenaline','Insulin'],'Cortisol สูงช่วงใกล้เช้า'],
+['Staging','Vertex sharp wave เด่นที่บริเวณใด และมักพบใน stage ใด?',['Central, Stage N1','Occipital, Stage W','Frontal, Stage N3','Temporal, Stage R'],'คลื่นคมยาว <0.5 วินาที'],
+['Staging','Slow eye movements (SEM) มักพบในช่วงใด?',['ช่วงง่วง เปลี่ยนจาก W เข้า N1','Stage N3','Stage R','ตื่นเต็มที่และลืมตา'],'การกลอกตาช้าแบบ sinusoidal'],
+['Staging','คลื่นใหญ่ใน E1/E2 ของรูปคืออะไร และบ่งชี้ stage ใด?',['Eye blink บ่งชี้ Stage W','Slow eye movement บ่งชี้ N1','K complex บ่งชี้ N2','REMs บ่งชี้ Stage R'],'Eye blink 0.5–2 Hz ขณะลืมตา ไม่มี PDR ที่ occipital → ตื่น','blink'],
+['Staging','Sawtooth wave มีความถี่ประมาณเท่าใด?',['2–6 Hz','8–13 Hz','11–16 Hz','0.5–2 Hz'],'พบที่ central มักเกิดก่อน REMs'],
+['Staging','ถ้า epoch มีลักษณะของ 2 stage ปนกัน ควร score อย่างไร?',['Score stage ที่กินเวลามากกว่าใน epoch','Score stage ที่ลึกกว่าเสมอ','Score stage แรกที่พบ','แบ่ง epoch เป็น 2 ส่วน'],'ใช้หลัก majority ของ epoch'],
+['Staging','Stage N3 ของ AASM รวม stage ใดของ R&K เดิม?',['Stage 3 และ Stage 4','Stage 2 และ 3','Stage 1 และ 2','Stage 4 และ REM'],'AASM รวม S3 และ S4 เป็น N3'],
+['Staging','Channel ใดใช้ยืนยัน atonia ใน Stage R?',['Chin EMG','Leg EMG','ECG','Snore'],'Chin EMG ต่ำที่สุดของการตรวจ'],
+['Staging','Major body movement บดบัง EEG เกินครึ่ง epoch แต่มี PDR (alpha) บางส่วน ควร score?',['Stage W','Stage N1','Stage R','ไม่ score'],'มี PDR แม้บางส่วน หรือติดกับ epoch W → score W'],
+['Technical','อิเล็กโทรด M1 และ M2 ติดที่ใด?',['กระดูก mastoid ซ้ายและขวา','หน้าผากซ้ายขวา','ติ่งหู','ท้ายทอย'],'M1 = ซ้าย, M2 = ขวา'],
+['Technical','ในระบบ 10–20 เลขคี่และเลขคู่หมายถึงอะไร?',['คี่ = ซีกซ้าย, คู่ = ซีกขวา','คี่ = ซีกขวา, คู่ = ซีกซ้าย','คี่ = ด้านหน้า, คู่ = ด้านหลัง','ไม่มีความหมาย'],'z (zero) = แนวกลางศีรษะ'],
+['Technical','ตัวอักษร C ใน C4 หมายถึงบริเวณใด?',['Central','Cerebellum','Cortex','Cervical'],'F = frontal, O = occipital, P = parietal, T = temporal'],
+['Technical','ก่อนติดอิเล็กโทรด ควรเตรียมผิวอย่างไร?',['ทำความสะอาดและขัดผิวเบาๆ แล้วใช้ conductive paste','ทาโลชั่นให้ผิวชุ่มชื้น','ไม่ต้องเตรียม ติดได้เลย','ใช้น้ำมันช่วยให้ติดแน่น'],'ช่วยลด impedance'],
+['Technical','Biocalibration ทำเมื่อใด?',['หลังติดอุปกรณ์เสร็จ ก่อนเริ่มบันทึก','หลังผู้ป่วยหลับแล้ว','หลังจบการตรวจตอนเช้า','เฉพาะเมื่อสัญญาณผิดปกติ'],'ยืนยันว่าทุก channel ทำงานถูกต้อง'],
+['Technical','คำสั่ง "หลับตา 30 วินาที" ระหว่าง biocalibration ใช้ตรวจอะไร?',['PDR (alpha) ที่ occipital','Chin EMG','Leg EMG','Snore'],'ลืมตา alpha หาย หลับตา alpha เด่น'],
+['Technical','คำสั่ง "กัดฟัน" ระหว่าง biocalibration ใช้ตรวจ channel ใด?',['Chin EMG','EOG','Thermal sensor','Chest belt'],'ส่วนกระดกข้อเท้าใช้ตรวจ leg EMG'],
+['Technical','คำสั่ง "กลั้นหายใจ 10 วินาที" ใช้ตรวจอะไร?',['Airflow และ effort ว่าแบนลงตามจริง','EEG','Leg EMG','ECG'],'ใช้ยืนยันการทำงานของ sensor การหายใจ'],
+['Technical','ขณะมองซ้าย–ขวา สัญญาณ E1 และ E2 ควรเป็นอย่างไร?',['เบี่ยงทิศตรงข้ามกัน (out of phase)','เบี่ยงทิศเดียวกัน','ไม่เปลี่ยนแปลง','เป็นคลื่นถี่ 13 Hz'],'เพราะ E1 อยู่ใต้ตาซ้าย E2 อยู่เหนือตาขวา'],
+['Technical','Pulse oximeter มักติดที่ใด?',['ปลายนิ้วหรือติ่งหู','หน้าผากเท่านั้น','หน้าอก','ข้อเท้า'],'ควรเช็ดยาทาเล็บออก'],
+['Technical','Snore sensor (piezo/microphone) ติดที่ใด?',['ลำคอใกล้กล่องเสียง','หน้าผาก','ปลายจมูก','ใต้ตา'],'หรือดูจาก nasal pressure signal'],
+['Technical','Body position sensor มักติดที่ใด?',['หน้าอก บน chest belt','ข้อมือ','ศีรษะ','ขา'],'ใช้แยก AHI ตามท่านอน'],
+['Technical','Notch filter ใช้ตัดสัญญาณรบกวนชนิดใด?',['ไฟบ้าน 50/60 Hz','เหงื่อ','การกลอกตา','ECG'],'ควรแก้ที่ต้นเหตุก่อน เพราะ notch อาจบดบังสัญญาณจริง'],
+['Respiratory','Apnea และ hypopnea ในผู้ใหญ่ต้องนานอย่างน้อยเท่าใด?',['10 วินาที','5 วินาที','20 วินาที','30 วินาที'],'เด็กใช้เกณฑ์ ≥2 ช่วงการหายใจ'],
+['Respiratory','Hypopnea ต้องมีสัญญาณลดลงอย่างน้อยเท่าใด?',['30%','50%','90%','10%'],'นาน ≥10 วินาที ร่วมกับ desat ≥3% หรือ arousal'],
+['Respiratory','AHI คำนวณจากอะไร?',['(apnea + hypopnea) ÷ ชั่วโมงที่หลับ (TST)','(apnea + hypopnea) ÷ เวลาบนเตียง','apnea ÷ TST','จำนวน desat ÷ TST'],'RDI = AHI + RERA ต่อชั่วโมง'],
+['Respiratory','ODI หมายถึงอะไร?',['จำนวนครั้งที่ SpO2 ลดตามเกณฑ์ต่อชั่วโมง','ค่า SpO2 ต่ำสุด','จำนวน apnea ต่อชั่วโมง','เวลาที่ SpO2 <90%'],'Oxygen desaturation index'],
+['AASM v3','AASM v3 เพิ่มให้รายงานค่าใดเป็น RECOMMENDED?',['เวลาที่ SpO2 อยู่ต่ำกว่าเกณฑ์ที่กำหนด','ค่า SpO2 สูงสุด','ค่า PaO2 จากเลือด','จำนวนครั้งที่พลิกตัว'],'Time below a specified SpO2 threshold'],
+['AASM v3','ใน AASM v3 การรายงาน central apnea index มีสถานะใด?',['OPTIONAL (เพิ่มใหม่)','RECOMMENDED','ถูกยกเลิก','ACCEPTABLE'],'v3 เพิ่มเข้ามาเป็น OPTIONAL'],
+['AASM v3','ใน AASM v3 การรายงาน HR สูงสุดและต่ำสุดขณะหลับมีสถานะใด?',['OPTIONAL','RECOMMENDED','ต้องรายงานทุกครั้ง','ถูกยกเลิก'],'v3 เปลี่ยนเป็น OPTIONAL'],
+['AASM v3','AASM v3 ใช้คำใดแทน "significant leg movement"?',['Candidate leg movement','Periodic leg movement','Major leg movement','Isolated leg movement'],'ต้องมีบางส่วนของ LM อยู่ใน epoch ที่หลับ'],
+['Movement','PLMS index ในผู้ใหญ่มากกว่าเท่าใดถือว่าผิดปกติ?',['>15 ครั้ง/ชม.','>5 ครั้ง/ชม.','>30 ครั้ง/ชม.','>1 ครั้ง/ชม.'],'ในเด็กใช้ >5 ครั้ง/ชม.'],
+['Movement','Bruxism score จากสัญญาณใด?',['Chin EMG (หรือ masseter EMG)','Leg EMG','EOG','Chest belt'],'การกัดหรือขบฟันเป็นจังหวะ'],
+['Movement','REM sleep without atonia (RSWA) เป็นลักษณะของโรคใด?',['REM sleep behavior disorder (RBD)','Insomnia','OSA','Restless legs'],'Chin หรือ limb EMG สูงผิดปกติระหว่าง REM'],
+['Cardiac','ผู้ใหญ่ score asystole เมื่อหัวใจหยุดเต้นนานเกินเท่าใด?',['3 วินาที','1 วินาที','10 วินาที','30 วินาที'],'ใช้กับอายุ 6 ปีขึ้นไป'],
+['Cardiac','Atrial fibrillation บน ECG มีลักษณะอย่างไร?',['R-R ไม่สม่ำเสมอ ไม่มี P wave ชัด','R-R สม่ำเสมอ มี P wave ทุกตัว','QRS กว้าง ≥120 ms สม่ำเสมอ','HR <40 bpm'],'Irregularly irregular'],
+['PAP','หน้ากากแบบใดเหมาะกับผู้ป่วยที่หายใจทางปาก?',['Full face mask (oronasal)','Nasal pillows','Nasal mask อย่างเดียว','ไม่ต้องใช้หน้ากาก'],'หรือใช้ nasal mask ร่วมกับ chin strap'],
+['PAP','Heated humidifier ช่วยแก้ปัญหาใด?',['จมูกและคอแห้ง คัดจมูก','ลมรั่วจากหน้ากาก','กลัวที่แคบ','กลืนลม'],'ปรับระดับความชื้นให้เหมาะ'],
+['PAP','APAP คือเครื่องแบบใด?',['ปรับแรงดันอัตโนมัติตามการหายใจผิดปกติ','แรงดันคงที่ระดับเดียว','แรงดัน 2 ระดับที่ตั้งเอง','เครื่องผลิตออกซิเจน'],'ค่าที่ได้ต่างกันตามอัลกอริทึมของแต่ละยี่ห้อ'],
+['PAP','ใน BPAP ค่า pressure support (PS) คืออะไร?',['IPAP − EPAP','IPAP + EPAP','EPAP ÷ IPAP','แรงดันสูงสุดของเครื่อง'],'PS ช่วยเพิ่มปริมาตรการหายใจ'],
+['PAP','ASV ใช้รักษาภาวะใดเป็นหลัก?',['Central sleep apnea / Cheyne-Stokes breathing','OSA ทั่วไปทุกราย','Insomnia','Restless legs'],'ไม่ใช้ในหัวใจล้มเหลวที่ EF ≤45% ร่วมกับ central apnea เด่น'],
+['MSLT/MWT','SOREMP ใน MSLT หมายถึงอะไร?',['พบ REM ภายใน 15 นาทีหลัง sleep onset','หลับภายใน 5 นาที','ไม่หลับเลยทั้ง nap','REM latency >90 นาที'],'Sleep-onset REM period'],
+['MSLT/MWT','คำแนะนำผู้ป่วยระหว่าง MWT คือข้อใด?',['นั่งนิ่งๆ พยายามตื่นให้นานที่สุด','นอนหลับตาพยายามหลับ','เดินไปมาได้','อ่านหนังสือได้'],'MSLT จะให้นอนและพยายามหลับ'],
+['HSAT','Home sleep apnea test (Type 3) ข้อใดถูก?',['วัด airflow, effort, SpO2 แต่ไม่วัด EEG จึงไม่รู้ TST จริง','วัด EEG ครบเหมือน PSG','ต้องมีเจ้าหน้าที่เฝ้าตลอด','ใช้วินิจฉัย narcolepsy'],'จึงใช้ REI (ต่อชั่วโมงที่บันทึก) แทน AHI'],
+['Actigraphy','Actigraphy ใช้ประเมินอะไรเป็นหลัก?',['รูปแบบการนอน–ตื่นหลายวัน เช่น circadian, insomnia','ภาวะหยุดหายใจ','ชนิดของ sleep stage','การชัก'],'มักบันทึก 7–14 วัน ร่วมกับ sleep diary'],
+['Technician','ผู้ป่วยเจ็บหน้าอกระหว่างตรวจ เจ้าหน้าที่ควรทำอย่างไรก่อน?',['เข้าไปประเมินทันทีและทำตามแผนฉุกเฉินของห้องตรวจ','บันทึกไว้แล้วตรวจต่อ','รอให้ผู้ป่วยหลับ','ปิดเครื่องแล้วกลับบ้าน'],'ความปลอดภัยของผู้ป่วยมาก่อนการบันทึก'],
+['Technician','หลังใช้หน้ากาก CPAP ทดลองกับผู้ป่วย ควรทำอย่างไร?',['ทำความสะอาดและฆ่าเชื้อตามมาตรฐานก่อนใช้กับคนต่อไป','เช็ดด้วยทิชชู่แล้วใช้ต่อ','ใช้ต่อได้ทันที','ล้างน้ำเปล่าอย่างเดียว'],'ป้องกันการติดเชื้อข้ามคน']
+].map(r=>mk('E',r));
+const H2=[
+['Artifact','EEG ทุก channel มีคลื่นช้ามากแกว่งขึ้นลงตามรูป ห้องตรวจร้อน สาเหตุที่น่าจะเป็นคือ?',['Sweat artifact','Slow wave ของ N3','Eye movement','50 Hz artifact'],'คลื่นช้ามาก ~0.2–0.5 Hz ไม่ใช่ slow wave จริง แก้โดยลดอุณหภูมิห้องหรือเป่าลม','sweat'],
+['Artifact','จากรูป C4-M1 มีคลื่นถี่สม่ำเสมอหนาทึบเฉพาะ channel เดียว ควรทำอะไรก่อน?',['ตรวจ impedance และอิเล็กโทรดของ channel นั้น','เปิด notch filter ทุก channel ทันที','Score เป็น arousal','ไม่ต้องทำอะไร'],'Power line artifact เฉพาะ channel บอกว่าอิเล็กโทรดนั้นมีปัญหา','line50'],
+['Artifact','จากรูป EEG มี spike เล็กสม่ำเสมอตรงกับ QRS ของ ECG คืออะไร?',['ECG artifact','Epileptiform spike','Sweat artifact','Muscle artifact'],'Spike ตรงกับ QRS ทุกครั้ง = ECG artifact แก้โดยจัดตำแหน่ง mastoid หรือ re-reference','ecgart'],
+['Artifact','สัญญาณ O2-M1 มีเส้นกระตุกตั้งเดี่ยวๆ เป็นช่วง (electrode pop) ควรแก้อย่างไร?',['ติดอิเล็กโทรด O2 ใหม่ หรือใช้ backup O1-M2','เปลี่ยน EEG filter เป็น 1–15 Hz','Score เป็น K complex','ไม่ต้องแก้'],'Electrode pop เกิดจากอิเล็กโทรดหลวมหรือ paste แห้ง'],
+['Artifact','F3-M2, C3-M2, O1-M2 ผิดปกติพร้อมกัน แต่ F4-M1, C4-M1, O2-M1 ปกติ สาเหตุน่าจะเป็น?',['อิเล็กโทรด M2 มีปัญหา','อิเล็กโทรด O1','ไฟบ้าน','ผู้ป่วยกัดฟัน'],'ทุก channel ที่ผิดปกติใช้ M2 เป็น reference ร่วมกัน'],
+['Technical','ถ้าตั้ง high-frequency filter ของ EEG ต่ำเกินไป (เช่น 15 Hz) ผลคืออะไร?',['Spindle และ alpha ถูกลดทอน ทำให้ score ผิด','Slow wave หายไป','ไม่มีผล','ECG artifact เพิ่มขึ้น'],'ค่าที่แนะนำคือ 35 Hz'],
+['Technical','ถ้าตั้ง low-frequency filter ของ EEG สูงเกินไป (เช่น 1 Hz) ผลคืออะไร?',['Slow wave ถูกลด amplitude ทำให้ N3 ถูก score น้อยกว่าจริง','Spindle หายไป','ไม่มีผล','50 Hz เพิ่มขึ้น'],'ค่าที่แนะนำคือ 0.3 Hz'],
+['Staging','Epoch ก่อนหน้าเป็น N1 และมี K complex (ไม่สัมพันธ์ arousal) ในครึ่งหลัง Epoch ปัจจุบันเป็น LAMF ไม่มี K/spindle ควร score epoch ปัจจุบันเป็นอะไร?',['Stage N2','Stage N1','Stage W','Stage R'],'เริ่ม N2 ได้ถ้า K/spindle อยู่ในครึ่งแรกของ epoch นี้ หรือครึ่งหลังของ epoch ก่อน'],
+['Staging','อยู่ N2 ต่อเนื่อง แล้วเกิด arousal ตามด้วย LAMF ไม่มี K/spindle epoch ถัดไปควร score เป็นอะไร?',['Stage N1','Stage N2 ต่อ','Stage W','Stage R'],'N2 สิ้นสุดเมื่อมี arousal ตามด้วย LAMF'],
+['Staging','อยู่ Stage R ต่อเนื่อง epoch ถัดมาไม่มี REMs แต่ chin ยังต่ำ ไม่มี arousal ไม่มี K/spindle ควร score?',['Stage R (ต่อเนื่อง)','Stage N1','Stage N2','Stage W'],'ไม่มีเหตุให้จบ R จึง score R ต่อ'],
+['Staging','อยู่ Stage R แล้วพบ spindle ในครึ่งแรกของ epoch ไม่มี REMs chin ยังต่ำ ควร score?',['Stage N2','Stage R','Stage N1','Stage W'],'K/spindle ที่ไม่สัมพันธ์ arousal ในครึ่งแรก และไม่มี REMs → N2'],
+['Staging','ผู้ป่วยหลับตา epoch มี PDR (alpha) 14 วินาที และ LAMF 16 วินาที ควร score?',['Stage N1','Stage W','Stage N2','ไม่ score'],'PDR ไม่ถึง 50% และอีกส่วนเป็น LAMF → N1'],
+['Staging','Slow wave ที่ผ่านเกณฑ์ (>75 µV, 0.5–2 Hz, frontal) รวม 7 วินาทีใน epoch ควร score?',['Stage N3','Stage N2','Stage N1','ต้องดู epoch ถัดไป'],'7 ÷ 30 = 23% (≥20%) → N3'],
+['Report','ปิดไฟ 23:00 sleep onset 23:24 Sleep latency คือกี่นาทีและกี่ epoch?',['24 นาที = 48 epochs','24 นาที = 24 epochs','48 นาที = 24 epochs','24 นาที = 96 epochs'],'1 นาที = 2 epochs'],
+['Report','ปิดไฟถึงเปิดไฟมี 960 epochs หลับ 780 epochs TST และ SE เท่าใด?',['390 นาที, 81.25%','780 นาที, 81.25%','390 นาที, 78%','480 นาที, 100%'],'960 epochs = 480 นาที, 780 epochs = 390 นาที → 390 ÷ 480'],
+['Report','TST 300 นาที Stage R 75 นาที N3 45 นาที %N3 เท่าใด?',['15%','25%','9.4%','45%'],'45 ÷ 300 = 15% (คิดจาก TST)'],
+['Report','ปิดไฟ 22:00 เปิดไฟ 06:00 sleep latency 20 นาที TST 400 นาที (ตื่นตอนเปิดไฟพอดี) WASO เท่าใด?',['60 นาที','80 นาที','20 นาที','40 นาที'],'SPT = 480 − 20 = 460 → WASO = 460 − 400 = 60'],
+['Report','ผู้ป่วยหยุดยา fluoxetine (SSRI) ไม่นานก่อนตรวจ hypnogram มักพบอะไร?',['REM rebound: REM มากขึ้นและ REM latency สั้นลง','N3 เพิ่มขึ้นมาก','ไม่มี REM เลย','Sleep latency ยาวมาก'],'SSRI กด REM เมื่อหยุดยาจึงเกิด REM rebound'],
+['Respiratory','TST 5 ชม. apnea 40 hypopnea 35 RERA 25 ครั้ง AHI และ RDI เท่าใด?',['AHI 15, RDI 20','AHI 20, RDI 15','AHI 15, RDI 15','AHI 8, RDI 20'],'(40+35) ÷ 5 = 15; (75+25) ÷ 5 = 20'],
+['Respiratory','นอนหงาย 2 ชม. มี 40 events ท่าอื่น 4 ชม. มี 8 events AHI รวม และ supine AHI เท่าใด?',['รวม 8, supine 20','รวม 12, supine 20','รวม 8, supine 40','รวม 24, supine 10'],'48 ÷ 6 = 8; 40 ÷ 2 = 20 → positional OSA'],
+['Respiratory','Thermal ลด 95% นาน 8 วินาที ตามด้วย desat 4% ในผู้ใหญ่ ควร score?',['ไม่ score เป็น apnea หรือ hypopnea เพราะสั้นกว่า 10 วินาที','Obstructive apnea','Hypopnea','Central apnea'],'ผู้ใหญ่ต้อง ≥10 วินาทีทั้ง apnea และ hypopnea'],
+['Respiratory','Thermal ลด 92% นาน 15 วินาที nasal pressure ลด 60% ยังมี effort ควร score?',['Obstructive apnea','Hypopnea','RERA','ไม่ score'],'Apnea ดูจาก thermal เป็นหลัก ลด ≥90% ≥10 วินาที + effort'],
+['Respiratory','พบ central apnea 3 ครั้งติดกัน สลับ crescendo-decrescendo cycle ~30 วินาที เป็น Cheyne-Stokes หรือไม่?',['ไม่ใช่ เพราะ cycle สั้นกว่า 40 วินาที','ใช่ เพราะมี central apnea ≥3 ครั้ง','ใช่ เพราะมี crescendo-decrescendo','ไม่ใช่ เพราะต้องมี obstructive ร่วม'],'CSB ต้องมี cycle length ≥40 วินาที'],
+['Respiratory','Type 1 sleep study ข้อใดถูก?',['อย่างน้อย 7 channels และต้องเป็นแบบ attended','อย่างน้อย 4 channels attended หรือ unattended ก็ได้','อย่างน้อย 4 channels attended เท่านั้น','ห้ามทำ CPAP titration ครึ่งคืนหลัง'],'Type 1 = in-lab attended PSG มี EEG, EOG, chin EMG, ECG, airflow, effort, SpO2'],
+['Pediatric','เด็ก 8 ปี มี obstructive apnea 6 วินาที (หายใจหายไป 2 ช่วง) score เป็น apnea ได้หรือไม่?',['ได้ เพราะเด็กใช้เกณฑ์ ≥2 ช่วงการหายใจ','ไม่ได้ เพราะต้อง ≥10 วินาทีเสมอ','ได้ ถ้ามี desat ≥4% เท่านั้น','ไม่ได้ เพราะต้อง ≥20 วินาที'],'เกณฑ์เด็กใช้ระยะเวลาเทียบกับรอบการหายใจ'],
+['Pediatric','Central apnea ในเด็ก score เมื่อใด?',['≥20 วินาที หรือ ≥2 ช่วงหายใจร่วมกับ arousal หรือ desat ≥3%','≥10 วินาทีเสมอ','≥2 ช่วงหายใจโดยไม่ต้องมีอะไรร่วม','≥30 วินาที'],'อายุ <1 ปี นับ HR ลดลงร่วมด้วยได้'],
+['Pediatric','OSA ในเด็ก obstructive AHI เท่าใดถือว่าผิดปกติ?',['>1 ครั้ง/ชม.','>5 ครั้ง/ชม.','>15 ครั้ง/ชม.','>30 ครั้ง/ชม.'],'ผู้ใหญ่ใช้ ≥5'],
+['Pediatric','Hypoventilation ในเด็ก score เมื่อใด?',['PaCO2 (หรือ surrogate) >50 mmHg นาน >25% ของ TST','>55 mmHg นาน ≥10 นาที','>45 mmHg นาน 1 นาที','EtCO2 >40 mmHg'],'ผู้ใหญ่ใช้ >55 mmHg นาน ≥10 นาที'],
+['PAP','ผู้ใหญ่ CPAP ถึง 15 cmH2O ยังมี obstructive event และบอกว่าทนแรงดันไม่ไหว ควรทำอย่างไร?',['เปลี่ยนเป็น BPAP','เพิ่ม CPAP ถึง 25 ทันที','ให้ออกซิเจน','หยุดตรวจ'],'ทนไม่ได้หรือยังมี event ที่ 15 cmH2O → พิจารณา BPAP'],
+['PAP','ระหว่าง BPAP titration ผู้ใหญ่พบ obstructive apnea 2 ครั้ง ควรปรับอย่างไร?',['เพิ่มทั้ง IPAP และ EPAP ≥1 cmH2O','เพิ่มเฉพาะ IPAP','ลด EPAP','เพิ่ม PS อย่างเดียว'],'Apnea → เพิ่ม IPAP+EPAP · hypopnea/RERA/กรน → เพิ่มเฉพาะ IPAP'],
+['PAP','ระหว่าง BPAP titration ผู้ใหญ่พบ hypopnea 3 ครั้ง ควรปรับอย่างไร?',['เพิ่มเฉพาะ IPAP ≥1 cmH2O','เพิ่มทั้ง IPAP และ EPAP','เพิ่มเฉพาะ EPAP','ลด IPAP'],'Obstructive apnea เท่านั้นที่ต้องเพิ่ม EPAP'],
+['PAP','"Good titration" ตาม AASM คือข้อใด?',['RDI ≤10 หรือลด 50% ถ้า baseline <15 และมี supine REM ไม่ถูก arousal ขัด','RDI <5 นาน ≥15 นาที','RDI ลด 75% แต่ยัง >10','ไม่ต้องมี supine REM'],'ข้อ 2 = optimal, ข้อ 3 = adequate'],
+['PAP','ข้อใด ผิด เกี่ยวกับ split-night?',['เริ่ม CPAP ได้หลังตรวจ 1 ชม. ถ้า AHI ≥40','ช่วง diagnostic ต้อง ≥2 ชม.','ใช้เกณฑ์ AHI ≥40 หรือ ≥20 ร่วมกับ desat/event ยาวซ้ำ','ช่วง titration ควร ≥3 ชม.'],'ต้องตรวจ diagnostic ครบ 2 ชม. ก่อน'],
+['PAP','เมื่อคุม event ได้แล้ว การเพิ่มแรงดันต่อเพื่อหาค่าที่ดีกว่า (exploration) ไม่ควรเกินเท่าใด?',['5 cmH2O','10 cmH2O','ไม่จำกัด','1 cmH2O'],'ตาม AASM titration guideline'],
+['PAP','ผู้ป่วยตื่นและบอกว่าแรงดันสูงเกินทนไม่ได้ ควรทำอย่างไร?',['ลดแรงดันถึงระดับที่ทนได้ให้หลับต่อ แล้วค่อยปรับใหม่','ปิดเครื่องจบการตรวจ','คงแรงดันเดิม บอกให้อดทน','เพิ่มแรงดันอีก'],'ลดแล้วเริ่มปรับขึ้นใหม่เมื่อมี event'],
+['PAP','ระหว่าง titration ให้ออกซิเจนแล้วต้องการเพิ่ม ควรปรับอย่างไร?',['เพิ่มครั้งละ 1 L/min ทุก ≥15 นาที','เพิ่มครั้งละ 3 L/min ทุก 5 นาที','เพิ่มครั้งละ 0.5 L/min ทุก 1 ชม.','เปิดสูงสุดทันที'],'เป้าหมาย SpO2 88–94%'],
+['Cardiac','ผู้ใหญ่ ECG QRS ≥120 ms HR 110 bpm นาน 5 beats ควร score?',['Wide complex tachycardia','Narrow complex tachycardia','Sinus tachycardia','Atrial fibrillation'],'WCT: ≥3 beats ติดกัน rate >100 QRS ≥120 ms'],
+['Cardiac','Narrow complex tachycardia ในผู้ใหญ่ score เมื่อใด?',['≥3 beats ติดกัน rate >100 bpm QRS <120 ms','HR >90 ต่อเนื่อง','HR >150 ทุกกรณี','≥10 beats rate >120'],'HR >90 ต่อเนื่อง = sinus tachycardia'],
+['AASM v3','ข้อใด ไม่ใช่ กฎ cardiac ใหม่ใน AASM v3?',['Score sinus tachycardia (>90 bpm)','2nd/3rd degree AV block (RECOMMENDED)','Pacemaker rhythm (RECOMMENDED)','Modified ECG lead I บนลำตัว (OPTIONAL)'],'Sinus tachycardia มีมาก่อน v3'],
+['AASM v3','ข้อใดเป็นกฎ arousal ใหม่ใน AASM v3?',['Score arousal ที่เกิดก่อนเปลี่ยนเข้า Stage W ทันที (RECOMMENDED)','Arousal ต้องนาน ≥5 วินาที','Arousal ใน NREM ต้องมี chin EMG เพิ่ม','ยกเลิกเกณฑ์หลับ 10 วินาทีก่อน arousal'],'เกณฑ์ ≥3 วินาที และหลับ ≥10 วินาทีก่อนหน้ายังเหมือนเดิม'],
+['AASM v3','HSAT แบบ PAT ตาม v3 การรายงาน ODI มีสถานะใด?',['OPTIONAL','RECOMMENDED','ACCEPTABLE','ห้ามรายงาน'],'เปลี่ยนจาก RECOMMENDED เป็น OPTIONAL'],
+['AASM v3','HSAT (flow/effort) ตาม v3 การ score hypopnea ด้วย desat ≥4% มีสถานะใด?',['OPTIONAL','RECOMMENDED','ACCEPTABLE','ไม่อนุญาต'],'ไม่ว่าจะบันทึกการนอนได้หรือไม่'],
+['Movement','LM ขาซ้ายและขวาเริ่มห่างกัน 3 วินาที นับอย่างไร?',['นับเป็น 1 LM','นับเป็น 2 LM','ไม่นับทั้งคู่','นับเป็น PLM series ทันที'],'LM สองขาที่ onset ห่างกัน <5 วินาที นับเป็นครั้งเดียว'],
+['Movement','LM ที่เกิดภายใน 0.5 วินาทีก่อนหรือหลัง apnea/hypopnea ควรทำอย่างไร?',['ไม่นับเป็น PLM','นับเป็น PLM ตามปกติ','นับเป็น 2 ครั้ง','Score เป็น arousal'],'LM ที่สัมพันธ์กับ respiratory event ไม่นับ'],
+['Movement','PLM ถือว่าสัมพันธ์กับ arousal เมื่อใด?',['เกิดห่างกันไม่เกิน 0.5 วินาที (สิ้นสุดของอันหนึ่งถึงเริ่มอีกอัน)','ห่างกันไม่เกิน 3 วินาที','ห่างกันไม่เกิน 10 วินาที','ต้องเริ่มพร้อมกันพอดี'],'ไม่ว่าอันไหนเกิดก่อน'],
+['MSLT/MWT','MSLT 5 naps SL 3, 2, 5, 4, 6 นาที และมี SOREMP 2 ครั้ง แปลผลอย่างไร?',['MSL 4 นาที ร่วมกับ 2 SOREMPs เข้าได้กับ narcolepsy','MSL 20 นาที ปกติ','MSL 4 นาที ปกติ','ต้องมี SOREMP ≥4 ครั้ง'],'(3+2+5+4+6) ÷ 5 = 4 · เกณฑ์ MSL ≤8 นาที + SOREMP ≥2 (ต้องดูอาการร่วม)'],
+['MSLT/MWT','ข้อใดถูกเกี่ยวกับการเตรียมผู้ป่วยก่อน MSLT?',['งดบุหรี่ ≥30 นาที และงดกิจกรรมกระตุ้น ≥15 นาทีก่อนแต่ละ nap','ดื่มกาแฟก่อนตรวจได้','นอนดึกคืนก่อนเพื่อให้ง่วง','ไม่ต้องตรวจ PSG คืนก่อน'],'PSG คืนก่อนควรมี TST ≥6 ชม.'],
+['MSLT/MWT','MWT แต่ละครั้งสิ้นสุดเมื่อใดถ้าผู้ป่วยหลับ?',['เมื่อพบ unequivocal sleep (N1 3 epochs ติดกัน หรือ stage อื่น 1 epoch)','ทันทีที่พบ N1 1 epoch','ครบ 20 นาทีเสมอ','ครบ 40 นาทีเสมอ'],'ถ้าไม่หลับจะสิ้นสุดที่ 40 นาที'],
+['Seizure','EEG มี spike-and-wave ร่วมกับผู้ป่วยกระตุก เจ้าหน้าที่ควรทำอย่างไร?',['ดูแลความปลอดภัย จดเวลาและลักษณะ แจ้งแพทย์ตามแนวทาง','ใส่ของในปากกันกัดลิ้น','หยุดบันทึกทันที','ไม่ต้องทำอะไร score ต่อ'],'ห้ามใส่ของในปาก และบันทึกต่อเพื่อให้แพทย์ดู'],
+['Technician','ผู้ป่วยถามตอนเช้าว่า "ผมเป็นหยุดหายใจรุนแรงไหม" เจ้าหน้าที่ควรตอบอย่างไร?',['แจ้งว่าแพทย์จะเป็นผู้แปลผลและแจ้งผล','บอกว่าเป็น severe OSA จากที่เห็น','บอกว่าปกติดี','แนะนำให้ซื้อ CPAP เลย'],'การวินิจฉัยเป็นหน้าที่ของแพทย์']
+].map(r=>mk('H',r));
+
 const SETS=[
 {id:1,name:'30 ข้อ · ชุด 1',n:30,lv:'E'},
 {id:2,name:'30 ข้อ · ชุด 2',n:30,lv:'H'},
@@ -236,10 +345,10 @@ const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60)
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const svgCache={}, fig=k=>k?'<figure class="fig">'+(svgCache[k]||(svgCache[k]=IMG[k]()))+'<figcaption>'+CAP[k]+' · ภาพวาดจำลองเพื่อฝึก</figcaption></figure>':'';
 
-const cnt=set=>set.n===FULL?FULL:DEMO;
+const cnt=set=>set.n;
 function pick(set){
   const r=rnd(set.id*7919),N=cnt(set);
-  let qs=set.lv==='E'?shuffle(E).slice(0,N):set.lv==='H'?shuffle(H).slice(0,N):shuffle(shuffle(E,r).slice(0,5).concat(shuffle(H,r).slice(0,5)),r);
+  const eb=N===30?E:E2,hb=N===30?H:H2;let qs=set.lv==='E'?shuffle(eb).slice(0,N):set.lv==='H'?shuffle(hb).slice(0,N):shuffle(shuffle(E.concat(E2)).slice(0,N/2).concat(shuffle(H.concat(H2)).slice(0,N/2)));
   return qs.map(q=>{const order=shuffle([0,1,2,3]);return {...q,o:order.map(k=>q.o[k]),a:order.indexOf(0)}});
 }
 
@@ -254,7 +363,7 @@ function card(s){const b=store.get('best'+s.id);return '<button class="set" data
 function home(){
   stop();
   app.innerHTML='<div class="hero"><small>Sleep Technician · ระดับ Basic</small><h1>ฝึกทำข้อสอบ PSG</h1><p>ตัวเลขตาม AASM Scoring Manual v3 (2023)</p>'+hyp()+'</div>'+
-  '<div class="wrap"><p class="note">ชุด 30 ข้อพร้อมใช้ครบแล้ว · ชุด 50 และ 100 ข้อยังเป็นตัวอย่าง '+DEMO+' ข้อ (คลังง่าย '+E.length+' · ยาก '+H.length+' ข้อ)</p>'+
+  '<div class="wrap"><p class="note">ทุกชุดครบจำนวนข้อแล้ว · ชุด 30 และ 50 ข้อใช้คลังแยกกัน ไม่ซ้ำกัน · ชุด 100 ข้อสุ่มจากทุกคลัง</p>'+
   '<div class="grp">30 ข้อ</div>'+card(SETS[0])+card(SETS[1])+'<div class="grp">50 ข้อ</div>'+card(SETS[2])+card(SETS[3])+'<div class="grp">จำลองสอบจริง</div>'+card(SETS[4])+'</div>';
   app.querySelectorAll('.set').forEach(b=>b.onclick=()=>intro(SETS.find(s=>s.id==b.dataset.id)));
   scrollTo(0,0);
