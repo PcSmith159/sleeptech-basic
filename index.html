@@ -177,7 +177,11 @@ const E=[
 ['PAP','Ramp function ในเครื่อง CPAP มีประโยชน์อย่างไร?',['ช่วยให้เริ่มหลับง่ายขึ้นด้วยแรงดันต่ำแล้วค่อยเพิ่ม','ลดลมรั่วจากหน้ากาก','เพิ่มความชื้น','บันทึกค่า AHI'],'Ramp เริ่มจากแรงดันต่ำแล้วค่อยๆ เพิ่มถึงค่าที่ตั้งไว้'],
 ['MSLT/MWT','การตรวจ MSLT มาตรฐานให้ผู้ป่วยงีบกี่ครั้ง ห่างกันเท่าใด?',['5 ครั้ง ห่างกัน 2 ชั่วโมง','4 ครั้ง ห่างกัน 1 ชั่วโมง','3 ครั้ง ห่างกัน 3 ชั่วโมง','5 ครั้ง ห่างกัน 30 นาที'],'ฉบับสั้น 4 ครั้งใช้เมื่อพบ SOREMP ≥2 ครั้งแล้ว'],
 ['MSLT/MWT','MWT มาตรฐานทดสอบกี่ครั้ง ครั้งละกี่นาที?',['4 ครั้ง ครั้งละ 40 นาที','5 ครั้ง ครั้งละ 20 นาที','4 ครั้ง ครั้งละ 20 นาที','3 ครั้ง ครั้งละ 60 นาที'],'MWT วัดความสามารถในการคงการตื่น ห่างกันทุก 2 ชั่วโมง'],
-['Clinical','Sleep spindle มากผิดปกติ มักสัมพันธ์กับยาใด?',['Benzodiazepines','Beta-blockers','Antihistamine รุ่นใหม่','Proton pump inhibitors'],'Benzodiazepine และ barbiturate เพิ่ม spindle activity']
+['Clinical','Sleep spindle มากผิดปกติ มักสัมพันธ์กับยาใด?',['Benzodiazepines','Beta-blockers','Antihistamine รุ่นใหม่','Proton pump inhibitors'],'Benzodiazepine และ barbiturate เพิ่ม spindle activity'],
+['Respiratory','Sensor หลักสำหรับตรวจจับ hypopnea (ไม่ใช้ PAP) คือ?',['Nasal pressure transducer','Oronasal thermal sensor','RIP belt','Pulse oximeter'],'Apnea ใช้ oronasal thermal ส่วน hypopnea ใช้ nasal pressure'],
+['Respiratory','Sensor วัด respiratory effort ที่ AASM แนะนำคือ?',['RIP belt ที่อกและท้อง หรือ esophageal manometry','Snore sensor','Nasal pressure','Leg EMG'],'Recommended: dual thoracoabdominal RIP หรือ esophageal manometry'],
+['Technical','Sampling rate ที่ desirable สำหรับ EEG คือ?',['500 Hz','100 Hz','50 Hz','10 Hz'],'Desirable 500 Hz, minimal 200 Hz'],
+['Movement','Leg movement (LM) แต่ละครั้งต้องยาวเท่าใด?',['0.5–10 วินาที','1–5 วินาที','10–30 วินาที','อย่างน้อย 3 วินาที'],'และ amplitude เพิ่ม ≥8 µV จาก resting (v3 เรียกว่า candidate LM)'],
 ].map(r=>mk('E',r));
 const H=[
 ['Staging','กรอบคือ slow wave ที่ผ่านเกณฑ์ (0.5–2 Hz, >75 µV) และพบ spindle ใน epoch ไม่มี arousal ควร score เป็นอะไร?',['Stage N2','Stage N3','Stage N1','ครึ่ง epoch เป็น N3'],'Slow wave รวม 2.5 + 2 = 4.5 วินาที = 15% (<20% หรือ <6 วินาที) จึงยังไม่ถึง N3 → N2','n3calc'],
@@ -207,7 +211,11 @@ const H=[
 ['MSLT/MWT','MSLT 5 naps sleep latency 6, 3, 0, 20 (ไม่หลับ), 2.5 นาที Mean sleep latency เท่าใด?',['6.3 นาที','7.9 นาที','3.8 นาที','5.4 นาที'],'(6+3+0+20+2.5) ÷ 5 = 6.3 นาที (nap ที่ไม่หลับนับเป็น 20 นาที)'],
 ['Technician','ผู้ป่วยบอกว่าทนการติดอุปกรณ์ไม่ได้ ข้อใด ไม่ เหมาะสม?',['เห็นด้วยและแจ้งแพทย์ขอยุติการตรวจทันที','อธิบายประโยชน์ที่จะได้จากการตรวจ','สะท้อนความรู้สึกและเข้าใจความลำบากของผู้ป่วย','ให้ความมั่นใจจากประสบการณ์ว่าส่วนใหญ่หลับได้ดีกว่าที่คิด'],'ควรรับฟังและให้ข้อมูลก่อน ไม่ใช่ยุติทันที'],
 ['Respiratory','Hypoventilation ในผู้ใหญ่ score เมื่อใด?',['PaCO2 (หรือ surrogate) >55 mmHg นาน ≥10 นาที','PaCO2 >45 mmHg นาน 1 นาที','SpO2 <90% นาน ≥5 นาที','EtCO2 >40 mmHg'],'หรือเพิ่ม ≥10 mmHg จนเกิน 50 mmHg นาน ≥10 นาที'],
-['Respiratory','Event: ลมแบนลง (flow limitation) effort เพิ่มขึ้นนาน 12 วินาที แล้วจบด้วย arousal SpO2 ไม่ลด nasal pressure ลด 20% คือ?',['RERA','Hypopnea','Obstructive apnea','ไม่ score อะไร'],'ลดไม่ถึง 30% จึงไม่ใช่ hypopnea แต่มี effort เพิ่ม ≥10 วินาทีจบด้วย arousal = RERA']
+['Respiratory','Event: ลมแบนลง (flow limitation) effort เพิ่มขึ้นนาน 12 วินาที แล้วจบด้วย arousal SpO2 ไม่ลด nasal pressure ลด 20% คือ?',['RERA','Hypopnea','Obstructive apnea','ไม่ score อะไร'],'ลดไม่ถึง 30% จึงไม่ใช่ hypopnea แต่มี effort เพิ่ม ≥10 วินาทีจบด้วย arousal = RERA'],
+['Cardiac','ผู้ใหญ่ขณะหลับ HR 95 bpm ต่อเนื่อง จังหวะ sinus ควร score อย่างไร?',['Sinus tachycardia','ปกติ ไม่ต้อง score','Wide complex tachycardia','Sinus bradycardia'],'Sinus tachycardia ขณะหลับ = HR ต่อเนื่อง >90 bpm ในผู้ใหญ่ · wide complex ต้อง QRS ≥120 ms'],
+['Respiratory','เกณฑ์ Cheyne-Stokes ต้องพบ central apnea/hypopnea อย่างน้อยกี่ครั้งต่อชั่วโมง?',['≥5 ครั้ง/ชม. ในการตรวจ ≥2 ชม.','≥10 ครั้ง/ชม. ในการตรวจ ≥1 ชม.','≥3 ครั้งติดกันก็พอ','≥15 ครั้ง/ชม. ตลอดคืน'],'≥3 ติดกันคือเกณฑ์ของ cycle ส่วนความถี่ต้อง ≥5 ครั้ง/ชม. ในการตรวจ ≥2 ชม.'],
+['Report','TIB 480 นาที TST 400 นาที พบ N1 20, N2 220, N3 80, R 80 นาที %Stage R เท่าใด?',['20%','16.7%','25%','80%'],'%stage คิดจาก TST: 80 ÷ 400 = 20% (16.7% คือหาร TIB ผิด)'],
+['Respiratory','TST 6 ชม. AHI = 4 ครั้ง/ชม. และพบ RERA 60 ครั้ง RDI เท่าใด?',['14 ครั้ง/ชม.','4 ครั้ง/ชม.','10 ครั้ง/ชม.','64 ครั้ง/ชม.'],'RDI = AHI + RERA/ชม. = 4 + (60 ÷ 6) = 14'],
 ].map(r=>mk('H',r));
 function mk(d,[t,q,o,e,img]){return {d,t,q,o,e,img}}
 
@@ -219,7 +227,7 @@ const SETS=[
 {id:5,name:'100 ข้อ · รวม',n:100,lv:'M'}];
 const LVN={E:'ง่าย',H:'ยาก',M:'กลาง'};
 const LVD={E:'ถามตรง ทบทวนบทเรียน',H:'มีตัวหลอก คำนวณ และ case',M:'ง่ายและยากคละกัน'};
-const DEMO=10, MIN_PER_Q=1.2, L='ABCD';
+const DEMO=10, FULL=30, MIN_PER_Q=1.2, L='ABCD';
 const app=document.getElementById('app'), mask=document.getElementById('mask'), sheet=document.getElementById('sheet');
 let S=null, tick=null;
 
@@ -228,9 +236,10 @@ const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60)
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const svgCache={}, fig=k=>k?'<figure class="fig">'+(svgCache[k]||(svgCache[k]=IMG[k]()))+'<figcaption>'+CAP[k]+' · ภาพวาดจำลองเพื่อฝึก</figcaption></figure>':'';
 
+const cnt=set=>set.n===FULL?FULL:DEMO;
 function pick(set){
-  const r=rnd(set.id*7919);
-  let qs=set.lv==='E'?shuffle(E,r).slice(0,DEMO):set.lv==='H'?shuffle(H,r).slice(0,DEMO):shuffle(shuffle(E,r).slice(0,5).concat(shuffle(H,r).slice(0,5)),r);
+  const r=rnd(set.id*7919),N=cnt(set);
+  let qs=set.lv==='E'?shuffle(E).slice(0,N):set.lv==='H'?shuffle(H).slice(0,N):shuffle(shuffle(E,r).slice(0,5).concat(shuffle(H,r).slice(0,5)),r);
   return qs.map(q=>{const order=shuffle([0,1,2,3]);return {...q,o:order.map(k=>q.o[k]),a:order.indexOf(0)}});
 }
 
@@ -245,19 +254,19 @@ function card(s){const b=store.get('best'+s.id);return '<button class="set" data
 function home(){
   stop();
   app.innerHTML='<div class="hero"><small>Sleep Technician · ระดับ Basic</small><h1>ฝึกทำข้อสอบ PSG</h1><p>ตัวเลขตาม AASM Scoring Manual v3 (2023)</p>'+hyp()+'</div>'+
-  '<div class="wrap"><p class="note">Mockup: แต่ละชุดมีข้อตัวอย่าง '+DEMO+' ข้อ (คลังง่าย '+E.length+' · ยาก '+H.length+' ข้อ)</p>'+
+  '<div class="wrap"><p class="note">ชุด 30 ข้อพร้อมใช้ครบแล้ว · ชุด 50 และ 100 ข้อยังเป็นตัวอย่าง '+DEMO+' ข้อ (คลังง่าย '+E.length+' · ยาก '+H.length+' ข้อ)</p>'+
   '<div class="grp">30 ข้อ</div>'+card(SETS[0])+card(SETS[1])+'<div class="grp">50 ข้อ</div>'+card(SETS[2])+card(SETS[3])+'<div class="grp">จำลองสอบจริง</div>'+card(SETS[4])+'</div>';
   app.querySelectorAll('.set').forEach(b=>b.onclick=()=>intro(SETS.find(s=>s.id==b.dataset.id)));
   scrollTo(0,0);
 }
 
 function intro(set){
-  const sec=Math.round(DEMO*MIN_PER_Q*60);
+  const N=cnt(set),sec=Math.round(N*MIN_PER_Q*60);
   app.innerHTML='<div class="top"><button class="back" aria-label="กลับ">‹</button><div class="ttl">'+set.name+'</div></div>'+
   '<div class="wrap"><h1 style="font-size:26px">'+set.name+' <span class="lv '+set.lv+'" style="font-size:14px">'+LVN[set.lv]+'</span></h1><p style="margin:0;color:var(--mute)">'+LVD[set.lv]+'</p>'+
-  '<div class="facts"><div><b>'+DEMO+'</b><span>ข้อ (mockup)</span></div><div><b>'+fmt(sec)+'</b><span>นาที</span></div><div><b>4</b><span>ตัวเลือก/ข้อ</span></div></div>'+
+  '<div class="facts"><div><b>'+N+'</b><span>'+(N===set.n?'ข้อ (ครบ)':'ข้อ (ตัวอย่าง)')+'</span></div><div><b>'+fmt(sec)+'</b><span>นาที</span></div><div><b>4</b><span>ตัวเลือก/ข้อ</span></div></div>'+
   '<ul class="rules"><li>นาฬิกาเริ่มจับเวลาทันทีที่กดเริ่ม</li><li>ข้ามข้อและกลับมาแก้คำตอบได้ก่อนส่ง</li><li>เฉลยและคะแนนจะแสดงหลังกดส่งคำตอบ</li><li>หมดเวลาระบบจะส่งคำตอบให้อัตโนมัติ</li></ul>'+
-  '<p class="note">ฉบับเต็ม: '+set.n+' ข้อ เวลา '+Math.round(set.n*MIN_PER_Q)+' นาที (1.2 นาที/ข้อ)</p>'+
+  (N===set.n?'<p class="note">ข้อและลำดับตัวเลือกสุ่มใหม่ทุกครั้งที่ทำ</p>':'<p class="note">ชุดนี้ยังเป็นตัวอย่าง ฉบับเต็ม '+set.n+' ข้อ เวลา '+Math.round(set.n*MIN_PER_Q)+' นาที</p>')+
   '<button class="btn" id="start">เริ่มทำข้อสอบ</button></div>';
   app.querySelector('.back').onclick=home;
   document.getElementById('start').onclick=()=>start(set,sec);
@@ -265,17 +274,17 @@ function intro(set){
 }
 
 function start(set,sec){
-  S={set,qs:pick(set),ans:Array(DEMO).fill(null),cur:0,left:sec,total:sec,t0:Date.now(),timeout:false};
+  S={set,qs:pick(set),ans:Array(cnt(set)).fill(null),cur:0,left:sec,total:sec,t0:Date.now(),timeout:false};
   exam();
   stop();tick=setInterval(()=>{S.left=S.total-Math.floor((Date.now()-S.t0)/1000);const el=document.getElementById('tm');if(el){el.textContent=fmt(S.left);el.classList.toggle('low',S.left<=120)}if(S.left<=0){S.timeout=true;finish()}},1000);
 }
 function stop(){if(tick){clearInterval(tick);tick=null}}
 
 function exam(){
-  const q=S.qs[S.cur],done=S.ans.filter(a=>a!=null).length,last=S.cur===DEMO-1;
-  app.innerHTML='<div class="top"><button class="back" aria-label="ออกจากข้อสอบ">✕</button><div class="ttl">'+S.set.name+' · ตอบแล้ว '+done+'/'+DEMO+'</div><div class="timer'+(S.left<=120?' low':'')+'" id="tm">'+fmt(S.left)+'</div></div>'+
-  '<div class="prog"><i style="width:'+(done/DEMO*100)+'%"></i></div>'+
-  '<div class="wrap"><div class="qnum"><span>ข้อ '+(S.cur+1)+' จาก '+DEMO+'</span><span><span class="tag">'+q.t+'</span>'+(S.set.lv==='M'?' <span class="lv '+q.d+'">'+LVN[q.d]+'</span>':'')+'</span></div>'+
+  const q=S.qs[S.cur],done=S.ans.filter(a=>a!=null).length,last=S.cur===S.qs.length-1;
+  app.innerHTML='<div class="top"><button class="back" aria-label="ออกจากข้อสอบ">✕</button><div class="ttl">'+S.set.name+' · ตอบแล้ว '+done+'/'+S.qs.length+'</div><div class="timer'+(S.left<=120?' low':'')+'" id="tm">'+fmt(S.left)+'</div></div>'+
+  '<div class="prog"><i style="width:'+(done/S.qs.length*100)+'%"></i></div>'+
+  '<div class="wrap"><div class="qnum"><span>ข้อ '+(S.cur+1)+' จาก '+S.qs.length+'</span><span><span class="tag">'+q.t+'</span>'+(S.set.lv==='M'?' <span class="lv '+q.d+'">'+LVN[q.d]+'</span>':'')+'</span></div>'+
   '<p class="qtext">'+q.q+'</p>'+fig(q.img)+
   q.o.map((o,i)=>'<button class="opt'+(S.ans[S.cur]===i?' sel':'')+'" data-i="'+i+'"><span class="l">'+L[i]+'</span><span>'+o+'</span></button>').join('')+
   '<div class="dots">'+S.qs.map((_,i)=>'<button class="'+(S.ans[i]!=null?'ans ':'')+(i===S.cur?'cur':'')+'" data-j="'+i+'" aria-label="ไปข้อ '+(i+1)+'">'+(i+1)+'</button>').join('')+'</div></div>'+
@@ -302,7 +311,7 @@ function ask(h,p,ok,fn){
 function finish(){
   stop();mask.classList.remove('show');
   const used=Math.min(S.total,Math.floor((Date.now()-S.t0)/1000));
-  const right=S.qs.filter((q,i)=>S.ans[i]===q.a).length,pct=Math.round(right/DEMO*100);
+  const right=S.qs.filter((q,i)=>S.ans[i]===q.a).length,pct=Math.round(right/S.qs.length*100);
   const b=store.get('best'+S.set.id);if(b==null||pct>b)store.set('best'+S.set.id,pct);
   S.res={right,pct,used,filter:'all'};
   result();scrollTo(0,0);
@@ -313,8 +322,8 @@ function result(){
   const list=S.qs.map((q,i)=>({q,i,ok:S.ans[i]===q.a})).filter(x=>filter==='all'||(filter==='bad'?!x.ok:x.ok));
   app.innerHTML='<div class="top"><button class="back" aria-label="หน้าแรก">‹</button><div class="ttl">ผลสอบ · '+S.set.name+'</div></div>'+
   '<div class="score"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#e4572e" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">'+pct+'%</text></svg>'+
-  '<div><h2>'+right+' / '+DEMO+' คะแนน</h2><p>ใช้เวลา '+fmt(used)+' จาก '+fmt(S.total)+(S.timeout?' · หมดเวลา ส่งอัตโนมัติ':'')+'</p><p>ระดับ '+LVN[S.set.lv]+' · ผิด '+(DEMO-right)+' ข้อ</p></div></div>'+
-  '<div class="wrap"><div class="chips">'+[['all','ทั้งหมด '+DEMO],['bad','ตอบผิด '+(DEMO-right)],['ok','ตอบถูก '+right]].map(([k,t])=>'<button data-f="'+k+'" class="'+(filter===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+
+  '<div><h2>'+right+' / '+S.qs.length+' คะแนน</h2><p>ใช้เวลา '+fmt(used)+' จาก '+fmt(S.total)+(S.timeout?' · หมดเวลา ส่งอัตโนมัติ':'')+'</p><p>ระดับ '+LVN[S.set.lv]+' · ผิด '+(S.qs.length-right)+' ข้อ</p></div></div>'+
+  '<div class="wrap"><div class="chips">'+[['all','ทั้งหมด '+S.qs.length],['bad','ตอบผิด '+(S.qs.length-right)],['ok','ตอบถูก '+right]].map(([k,t])=>'<button data-f="'+k+'" class="'+(filter===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+
   (list.length?list.map(({q,i,ok})=>'<div class="rv"><h3><span class="mk '+(ok?'ok':'bad')+'">'+(ok?'✓':'✗')+'</span><span>'+(i+1)+'. '+q.q+'</span></h3>'+fig(q.img)+
     (S.ans[i]==null?'<p class="miss">ไม่ได้ตอบ</p>':'')+
     q.o.map((o,k)=>{const c=k===q.a,me=S.ans[i]===k;return '<div class="ro'+(c?' right':me?' wrong':'')+'"><span class="l">'+L[k]+'</span><span>'+o+'</span>'+(c?'<span class="s">เฉลย</span>':me?'<span class="s">คุณตอบ</span>':'')+'</div>'}).join('')+
