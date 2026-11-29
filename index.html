@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sleep Tech Basic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, focused — a study tool
+   IDEA: the sleep-lab night: hypnogram strip and PSG traces as the app's language
+   PICTURE: hypnogram in the header; PSG figures drawn inside questions
+   COLOUR and TYPE: deep lab teal + white, coral accent for REM/time/hard; IBM Plex Sans Thai
+   LAYOUT: one phone-width column, sticky timer bar, thumb-reach buttons at the bottom */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1519);--ink:light-dark(#122129,#e6eef1);--mute:light-dark(#5b6b73,#93a5ad);
+--deep:light-dark(#0c4a63,#0a3447);--card:light-dark(#ffffff,#13222a);--line:light-dark(#dfe6ea,#24363f);
+--soft:light-dark(#eef4f6,#172a33);--acc:#e4572e;--ok:light-dark(#1d8048,#4cc27d);--okbg:light-dark(#e6f5ec,#123524);
+--bad:light-dark(#c33636,#ff7b7b);--badbg:light-dark(#fdeaea,#3a1a1c);--grid:light-dark(#e8eef1,#1d2f37);--hi:light-dark(#7a8b93,#7f97a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.6 'IBM Plex Sans Thai',system-ui,sans-serif;overflow-x:clip}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 0 1px var(--line)}
+button{font:inherit;cursor:pointer;border:0;min-height:44px;border-radius:12px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{background:var(--deep);color:#fff;padding:22px 18px 18px}
+.hero small{opacity:.75;font-size:13px}
+h1{font-size:30px;line-height:1.1;margin:4px 0 6px;text-wrap:balance}
+.hero p{margin:0 0 12px;opacity:.85;font-size:15px}
+.hyp{display:block;width:100%;height:110px}
+.wrap{padding:16px}
+.note{font-size:13px;color:var(--mute);background:var(--soft);border-radius:10px;padding:8px 12px;margin:0 0 14px}
+.grp{font-size:13px;color:var(--mute);margin:14px 2px 8px;font-weight:600}
+.set{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px;margin-bottom:10px}
+.set:active{transform:scale(.99)}
+.badge{width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:18px;line-height:1}
+.badge span{display:block;font-size:11px;font-weight:500}
+.set b{display:block;font-size:17px}
+.set em{font-style:normal;font-size:13px;color:var(--mute)}
+.lv{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:2px;color:#fff}
+.lv.E{background:#1d8048}.lv.H{background:var(--acc)}.lv.M{background:#3d6f86}
+.best{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.best strong{display:block;font-size:17px;color:var(--ink)}
+.go{font-size:22px;color:var(--mute)}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
+.top .back{background:transparent;color:#fff;width:44px;font-size:22px}
+.top .ttl{flex:1;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.timer.low{background:var(--acc)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.facts div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.facts b{display:block;font-size:22px;line-height:1.2}
+.facts span{font-size:13px;color:var(--mute)}
+ul.rules{padding-left:20px;margin:0 0 18px}
+ul.rules li{margin-bottom:4px}
+.btn{width:100%;background:var(--acc);color:#fff;font-weight:600;font-size:17px;padding:12px}
+.btn2{background:var(--soft);color:var(--ink);font-weight:600;padding:10px 16px}
+.prog{height:4px;background:rgba(255,255,255,.2)}.prog i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.qnum{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tag{background:var(--soft);border-radius:999px;padding:0 10px;white-space:nowrap}
+.qtext{font-size:18px;font-weight:600;line-height:1.5;margin:0 0 14px}
+.fig{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption{font-size:13px;color:var(--mute);padding:6px 10px;border-top:1px solid var(--line)}
+.trace{color:var(--ink)}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);padding:12px 14px;margin-bottom:10px;line-height:1.5}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--deep);background:var(--soft)}
+.opt.sel .l{background:var(--deep);border-color:var(--deep);color:#fff}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 8px}
+.dots button{width:36px;min-height:36px;border-radius:10px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600}
+.dots .ans{background:var(--deep);color:#fff}
+.dots .cur{outline:2px solid var(--acc);outline-offset:1px}
+.foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foot .send{grid-column:1/-1}
+.score{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;background:var(--deep);color:#fff;padding:20px 18px}
+.score svg{width:120px;height:120px}
+.score h2{margin:0;font-size:32px;line-height:1.1}
+.score p{margin:4px 0 0;opacity:.85;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{background:var(--soft);color:var(--ink);padding:6px 14px;min-height:38px;border-radius:999px;font-size:14px}
+.chips .on{background:var(--deep);color:#fff}
+.rv{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card)}
+.rv h3{font-size:16px;margin:0 0 10px;line-height:1.5;display:flex;gap:8px}
+.mk{flex:none;font-weight:700}.mk.ok{color:var(--ok)}.mk.bad{color:var(--bad)}
+.ro{display:flex;gap:10px;padding:8px 10px;border-radius:10px;font-size:15px;line-height:1.45;margin-bottom:4px}
+.ro .l{flex:none;font-weight:700;width:18px}
+.ro.right{background:var(--okbg);color:var(--ok);font-weight:600}
+.ro.wrong{background:var(--badbg);color:var(--bad);text-decoration:line-through}
+.ro .s{margin-left:auto;flex:none;font-size:13px;text-decoration:none}
+.ex{margin-top:8px;font-size:14px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}
+.ex b{color:var(--ink)}
+.miss{font-size:13px;color:var(--bad);margin:-4px 0 6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.mask{position:fixed;inset:0;background:rgba(5,15,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.mask.show{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 16px 18px}
+.sheet h3{margin:0 0 6px;font-size:19px}.sheet p{margin:0 0 14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+/* ---------- PSG figure generator (drawn, not real recordings) ---------- */
+const rnd=seed=>()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const band=(lo,hi,n,seed)=>{const r=rnd(seed),c=[];for(let i=0;i<n;i++)c.push([lo+(hi-lo)*r(),.5+r()*.5,r()*6.283]);const s=c.reduce((a,x)=>a+x[1],0)/1.7;return t=>c.reduce((a,[f,A,p])=>a+A*Math.sin(6.283*f*t+p),0)/s};
+const win=(t,a,b)=>t>=a&&t<=b, env=(t,a,b)=>win(t,a,b)?Math.sin(Math.PI*(t-a)/(b-a))**2:0, gs=(t,m,s)=>Math.exp(-(((t-m)/s)**2)/2);
+const sin=(f,t,p=0)=>Math.sin(6.283*f*t+p);
+const ACC='#e4572e';
+
+function trace(o){
+  const W=720,LX=74,h=o.h||46,top=6,D=o.D,n=Math.min(3000,D*120),chs=o.ch,H=top+chs.length*h+24;
+  const x=t=>LX+(t/D)*(W-LX-10);
+  let s='<svg class="trace" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="PSG figure">';
+  for(let t=0;t<=D;t+=o.tick){s+='<line x1="'+x(t).toFixed(1)+'" x2="'+x(t).toFixed(1)+'" y1="'+top+'" y2="'+(H-22)+'" stroke="var(--grid)"/>';s+='<text x="'+x(t).toFixed(1)+'" y="'+(H-7)+'" font-size="11" text-anchor="middle" fill="var(--mute)">'+t+'s</text>'}
+  (o.ann||[]).filter(a=>a.k==='box').forEach(a=>{const y1=a.c==null?top:top+a.c*h,y2=a.c==null?H-22:y1+h;s+='<rect x="'+x(a.t0).toFixed(1)+'" y="'+y1+'" width="'+(x(a.t1)-x(a.t0)).toFixed(1)+'" height="'+(y2-y1)+'" fill="'+ACC+'" fill-opacity=".12" stroke="'+ACC+'" stroke-dasharray="4 3"/>'});
+  chs.forEach((c,i)=>{const y0=top+i*h+h/2;let d='';for(let k=0;k<=n;k++){const t=k/n*D;let v=c.f(t);v=Math.max(-1.15,Math.min(1.15,v));d+=(k?'L':'M')+x(t).toFixed(1)+' '+(y0-v*h*.4).toFixed(1)}
+    s+='<text x="4" y="'+(y0+4)+'" font-size="12" fill="var(--mute)">'+c.l+'</text><path d="'+d+'" fill="none" stroke="'+(c.col||'currentColor')+'" stroke-width="1.1" stroke-linejoin="round"/>'});
+  (o.ann||[]).forEach(a=>{
+    if(a.k==='span'){const y=top+a.c*h+9;s+='<line x1="'+x(a.t0)+'" x2="'+x(a.t1)+'" y1="'+y+'" y2="'+y+'" stroke="'+ACC+'" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="'+((x(a.t0)+x(a.t1))/2)+'" y="'+(y-3)+'" font-size="12" font-weight="600" text-anchor="middle" fill="'+ACC+'">'+a.s+'</text>'}
+    if(a.k==='txt'){s+='<text x="'+x(a.t)+'" y="'+(top+a.c*h+(a.dy||14))+'" font-size="12" font-weight="600" text-anchor="'+(a.a||'middle')+'" fill="'+(a.col||ACC)+'">'+a.s+'</text>'}
+  });
+  return s+'<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+ACC+'"/></marker></defs></svg>';
+}
+const nz=band(.5,3,5,77), q=t=>nz(t)*.04;
+const IMG={
+ spindle:()=>{const b=band(2,8,9,11);return trace({D:10,tick:1,ch:[{l:'C4-M1',f:t=>b(t)*.45+env(t,4,5.3)*.7*sin(13,t)},{l:'C3-M2',f:t=>band(2,8,9,12)(t)*.45+env(t,4,5.3)*.6*sin(13,t)}],ann:[{k:'box',t0:3.8,t1:5.5,c:0}]})},
+ kcomplex:()=>{const b=band(3,9,9,21);return trace({D:10,tick:1,ch:[{l:'F4-M1',f:t=>b(t)*.3+1.1*gs(t,5.1,.11)-.75*gs(t,5.5,.2)},{l:'C4-M1',f:t=>band(3,9,9,22)(t)*.3+.7*gs(t,5.1,.11)-.5*gs(t,5.5,.2)}],ann:[{k:'box',t0:4.6,t1:6.1,c:0}]})},
+ alpha:()=>{const b=band(1,6,6,31);return trace({D:10,tick:1,ch:[{l:'O2-M1',f:t=>.6*(.75+.25*sin(.4,t))*sin(10,t)+b(t)*.15},{l:'C4-M1',f:t=>.3*sin(10,t,1)+b(t)*.2},{l:'Chin',f:t=>band(20,40,8,33)(t)*.35}]})},
+ rem:()=>{const ey=t=>[4,4.6,11,11.5,12.2,19,24.5].reduce((a,m,i)=>a+(i%2?-1:1)*.9*gs(t,m,.12),0),b=band(3,8,9,41);
+   return trace({D:30,tick:5,ch:[{l:'E1-M2',f:ey},{l:'E2-M2',f:t=>-ey(t)},{l:'C4-M1',f:t=>b(t)*.35+env(t,14,17)*.9*(2*Math.abs(((t*3)%1)-.5)*2-1)},{l:'Chin',f:t=>band(20,40,8,43)(t)*.05}],ann:[{k:'txt',t:15.5,c:2,s:'sawtooth',dy:10}]})},
+ n3calc:()=>{const b=band(3,9,9,51);return trace({D:30,tick:5,h:60,ch:[{l:'F4-M1',f:t=>b(t)*.25+(win(t,6,8.5)||win(t,19,21)?1.05*sin(1,t-6):0)+env(t,13,14)*.35*sin(13,t)},{l:'C4-M1',f:t=>band(3,9,9,52)(t)*.25+(win(t,6,8.5)||win(t,19,21)?.7*sin(1,t-6):0)}],ann:[{k:'box',t0:6,t1:8.5,c:0},{k:'box',t0:19,t1:21,c:0},{k:'txt',t:7.25,c:1,s:'2.5 วินาที',dy:56},{k:'txt',t:20,c:1,s:'2 วินาที',dy:56}]})},
+ osa:()=>{const ev=t=>win(t,20,40);return trace({D:60,tick:10,ch:[{l:'Thermal',f:t=>sin(.27,t)*(ev(t)?.04:t>40&&t<46?1.25:.9)},{l:'Chest',f:t=>sin(.27,t)*(ev(t)?.8:.8)},{l:'Abdomen',f:t=>sin(.27,t)*(ev(t)?-.8:.8)},{l:'SpO2',f:t=>.5-(t<30?0:t<48?(t-30)/18*1.1:Math.max(0,1.1-(t-48)/6*1.1)),col:ACC}],ann:[{k:'span',t0:20,t1:40,c:0,s:'20 วินาที'},{k:'txt',t:4,c:3,s:'96%',dy:12,a:'start'},{k:'txt',t:48,c:3,s:'88%',dy:40}]})},
+ central:()=>{const ev=t=>win(t,20,40);return trace({D:60,tick:10,ch:[{l:'Thermal',f:t=>sin(.27,t)*(ev(t)?.03:.9)},{l:'Chest',f:t=>sin(.27,t)*(ev(t)?.03:.8)},{l:'Abdomen',f:t=>sin(.27,t)*(ev(t)?.03:.8)}],ann:[{k:'span',t0:20,t1:40,c:0,s:'20 วินาที'}]})},
+ mixed:()=>{const ev=t=>win(t,15,42),fl=t=>win(t,15,28);return trace({D:60,tick:10,ch:[{l:'Thermal',f:t=>sin(.27,t)*(ev(t)?.04:.9)},{l:'Chest',f:t=>sin(.27,t)*(fl(t)?.03:.8)},{l:'Abdomen',f:t=>sin(.27,t)*(fl(t)?.03:ev(t)?-.8:.8)}],ann:[{k:'span',t0:15,t1:42,c:0,s:'27 วินาที'}]})},
+ csb:()=>{const e=t=>{const p=(t+10)%60;return p<20?.03:Math.sin(Math.PI*(p-20)/40)**1.5};return trace({D:240,tick:30,ch:[{l:'Flow',f:t=>sin(.4,t)*e(t)},{l:'Chest',f:t=>sin(.4,t)*e(t)*.8},{l:'Abdomen',f:t=>sin(.4,t)*e(t)*.8}],ann:[{k:'span',t0:20,t1:80,c:0,s:'≈60 วินาที'}]})},
+ hypop:()=>{const ev=t=>win(t,20,34);return trace({D:60,tick:10,ch:[{l:'N-Press',f:t=>sin(.27,t)*(ev(t)?.5:.85)},{l:'Thermal',f:t=>sin(.27,t)*(ev(t)?.6:.85)},{l:'Chest',f:t=>sin(.27,t)*.75},{l:'SpO2',f:t=>.45-(t<28?0:t<40?(t-28)/12*.6:Math.max(0,.6-(t-40)/6*.6)),col:ACC}],ann:[{k:'span',t0:20,t1:34,c:0,s:'14 วินาที · ลด 40%'},{k:'txt',t:4,c:3,s:'95%',dy:12,a:'start'},{k:'txt',t:40,c:3,s:'92%',dy:36}]})},
+ plm:()=>{const L=[20,40,65,165],lm=t=>L.reduce((a,m)=>a+(win(t,m,m+1.6)?band(20,60,6,m)(t)*.9:0),0);return trace({D:180,tick:30,ch:[{l:'L-Leg',f:t=>lm(t)+band(20,60,6,61)(t)*.04},{l:'R-Leg',f:t=>band(20,60,6,62)(t)*.04}],ann:[{k:'span',t0:20,t1:40,c:0,s:'20 s'},{k:'span',t0:40,t1:65,c:0,s:'25 s'},{k:'span',t0:65,t1:165,c:0,s:'100 s'}]})},
+ hypno:()=>{const lv={W:16,R:34,N1:52,N2:70,N3:88},seq=[['W',0,20],['N1',20,30],['N2',30,55],['N3',55,80],['N2',80,100],['W',100,104],['N2',104,110],['R',110,128],['N2',128,170],['N3',170,185],['N2',185,225],['R',225,250],['N2',250,300],['R',300,330],['N2',330,380],['R',380,420],['N2',420,460],['W',460,480]];
+   const W=720,LX=40,x=m=>LX+m/480*(W-LX-10);let d='',r='';seq.forEach(([s,a,b],i)=>{d+=(i?'L':'M')+x(a).toFixed(1)+' '+lv[s]+'L'+x(b).toFixed(1)+' '+lv[s];if(s==='R')r+='<line x1="'+x(a)+'" x2="'+x(b)+'" y1="'+lv[s]+'" y2="'+lv[s]+'" stroke="'+ACC+'" stroke-width="5"/>'});
+   let g=Object.entries(lv).map(([k,y])=>'<text x="4" y="'+(y+4)+'" font-size="12" fill="var(--mute)">'+k+'</text>').join('');
+   for(let m=0;m<=480;m+=60)g+='<line x1="'+x(m)+'" x2="'+x(m)+'" y1="8" y2="96" stroke="var(--grid)"/><text x="'+x(m)+'" y="112" font-size="11" text-anchor="middle" fill="var(--mute)">'+String((22+m/60)%24).padStart(2,'0')+':00</text>';
+   return '<svg class="trace" viewBox="0 0 720 120" role="img" aria-label="Hypnogram">'+g+'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="1.4"/>'+r+'<text x="'+x(0)+'" y="10" font-size="11" fill="'+ACC+'">ปิดไฟ 22:00</text></svg>'}
+};
+const CAP={spindle:'Epoch ช่วง 10 วินาที',kcomplex:'Epoch ช่วง 10 วินาที',alpha:'ผู้ป่วยหลับตา · ช่วง 10 วินาที จาก epoch เดียว',rem:'1 epoch (30 วินาที)',n3calc:'1 epoch (30 วินาที) · กรอบ = slow wave 0.5–2 Hz สูง >75 µV',osa:'ช่วง 60 วินาที',central:'ช่วง 60 วินาที',mixed:'ช่วง 60 วินาที',csb:'ช่วง 4 นาที · ผู้ป่วยหัวใจล้มเหลว',hypop:'ช่วง 60 วินาที · ไม่พบ arousal ใน EEG',plm:'ช่วง 3 นาที · แต่ละ LM ยาว 1.6 วินาที amplitude ผ่านเกณฑ์',hypno:'Hypnogram ทั้งคืน (แถบส้ม = Stage R)'};
+
+/* ---------- Question banks: E = ง่าย (ถามตรง), H = ยาก (หลอก/คำนวณ/case) ---------- */
+const E=[
+['Technical','ในระบบ 10–20 การกำหนดตำแหน่งอิเล็กโทรดบนศีรษะใช้หลักการใด?',['ใช้สัดส่วน 10% และ 20% ของระยะระหว่าง landmark','วางห่างกันจุดละ 10 cm และ 20 cm','วัดเป็นมุม 10° และ 20° จาก midline','วัดระยะ 10 mm และ 20 mm จากใบหู'],'ใช้ร้อยละของระยะจาก landmark จึงปรับตามขนาดศีรษะแต่ละคนได้'],
+['Technical','Landmark ที่ใช้วัดในระบบ 10–20 คือข้อใด?',['Nasion, inion และ preauricular points','Vertex, mastoid และ glabella','Outer canthus, tragus และคาง','Frontal bone, occiput และ mandible'],'Landmark หลัก: nasion, inion และ preauricular point ซ้าย–ขวา'],
+['Technical','EEG derivation ที่ AASM แนะนำ (recommended) คือข้อใด?',['F4-M1, C4-M1, O2-M1','Fz-Cz, Cz-Oz, C4-M1','Fp1-F3, C3-P3, P3-O1','T3-T4, C3-C4, O1-O2'],'Backup คือ F3-M2, C3-M2, O1-M2'],
+['Staging','การ score sleep stage ใช้ epoch ยาวเท่าใด?',['30 วินาที','20 วินาที','60 วินาที','15 วินาที'],'1 epoch = 30 วินาที ให้ stage เดียวต่อ epoch'],
+['AASM v3','AASM v3 เปลี่ยนชื่อเรียก "alpha rhythm" ในผู้ใหญ่เป็นคำใด?',['Posterior dominant rhythm (PDR)','Occipital theta rhythm','Mu rhythm','Background rhythm'],'v3 ใช้ posterior dominant rhythm (alpha rhythm) แทนทั้งเล่ม'],
+['Staging','EEG ลักษณะใดคือคลื่นเด่นใน Stage N1?',['Low-amplitude mixed-frequency (LAMF) 4–7 Hz','High-amplitude alpha','Slow wave ≥75 µV','Sleep spindle ต่อเนื่อง'],'N1: LAMF 4–7 Hz อาจพบ vertex sharp waves และ slow eye movements'],
+['Staging','Sleep spindle มีความถี่และระยะเวลาเท่าใด?',['11–16 Hz นาน ≥0.5 วินาที','8–13 Hz นาน ≥1 วินาที','4–7 Hz นาน ≥0.5 วินาที','16–20 Hz นาน ≥3 วินาที'],'ส่วนใหญ่ 12–14 Hz เด่นที่ central'],
+['Staging','เกณฑ์ score Stage N3 คือข้อใด?',['Slow wave 0.5–2 Hz, >75 µV ที่ frontal ≥20% ของ epoch','Slow wave ≥50% ของ epoch','Theta >75 µV ≥20% ของ epoch','Delta ใดก็ได้ไม่จำกัด amplitude'],'≥20% ของ 30 วินาที = อย่างน้อย 6 วินาที'],
+['Staging','คลื่นในกรอบคืออะไร?',['Sleep spindle','K complex','Vertex sharp wave','Alpha burst'],'คลื่นถี่ ~13 Hz เป็นกลุ่มนานกว่า 0.5 วินาที เด่นที่ central = spindle','spindle'],
+['Staging','คลื่นในกรอบคืออะไร?',['K complex','Sleep spindle','Sawtooth wave','Eye blink'],'คลื่นลบคมตามด้วยคลื่นบวก รวม ≥0.5 วินาที เด่นที่ frontal = K complex','kcomplex'],
+['Staging','จากรูป ควร score epoch นี้เป็น stage ใด?',['Stage W','Stage N1','Stage N2','Stage R'],'หลับตาแต่มี PDR (alpha) เด่นที่ occipital >50% ของ epoch → Stage W','alpha'],
+['Staging','จากรูป ควร score epoch นี้เป็น stage ใด?',['Stage R','Stage W','Stage N1','Stage N2'],'REMs (E1/E2 สวนทางกัน), chin EMG ต่ำมาก, LAMF และ sawtooth → Stage R','rem'],
+['Technical','ตำแหน่ง E1 ตาม AASM recommended คือ?',['1 cm ใต้หางตาซ้าย อ้างอิง M2','1 cm เหนือหางตาขวา อ้างอิง M1','กลางหน้าผาก','ใต้ตาซ้ายตรงกลาง อ้างอิง Fz'],'E2 อยู่ 1 cm เหนือหางตาขวา อ้างอิง M2'],
+['Technical','การติด chin EMG ใช้อิเล็กโทรดกี่จุด?',['3 จุด','1 จุด','2 จุด','4 จุด'],'เหนือขอบขากรรไกร 1 จุด ใต้ขากรรไกร 2 จุด เพื่อมีตัวสำรอง'],
+['Technical','Leg EMG สำหรับ PLM ติดที่กล้ามเนื้อใด?',['Anterior tibialis','Gastrocnemius','Quadriceps','Biceps femoris'],'ติดที่ anterior tibialis ทั้งสองขา'],
+['Technical','Filter ที่แนะนำสำหรับ EEG และ EOG คือ?',['Low 0.3 Hz / High 35 Hz','Low 10 Hz / High 100 Hz','Low 0.1 Hz / High 15 Hz','Low 1 Hz / High 70 Hz'],'EMG ใช้ 10–100 Hz'],
+['Technical','Impedance ของอิเล็กโทรด EEG/EOG ไม่ควรเกินเท่าใด?',['5 kΩ','15 kΩ','50 kΩ','100 Ω'],'EEG/EOG ≤5 kΩ, EMG ≤10 kΩ'],
+['Respiratory','Sensor หลักสำหรับตรวจจับ apnea (ไม่ใช้ PAP) คือ?',['Oronasal thermal sensor','Nasal pressure transducer','Pulse oximeter','Snore microphone'],'Hypopnea ใช้ nasal pressure เป็นหลัก'],
+['Respiratory','Obstructive apnea คือข้อใด?',['Thermal flow ลด ≥90% นาน ≥10 วินาที โดยยังมี effort','Nasal pressure ลด ≥30% นาน ≥10 วินาที','สัญญาณลด ≥50% นาน ≥5 วินาที','ไม่มี effort ตลอด event'],'ลด ≥90% นาน ≥10 วินาที และยังมี effort'],
+['Respiratory','ผู้ใหญ่ OSA ระดับ Severe คือ AHI เท่าใด?',['≥30 ครั้ง/ชม.','≥15 ครั้ง/ชม.','≥20 ครั้ง/ชม.','≥40 ครั้ง/ชม.'],'Mild 5–<15, Moderate 15–<30, Severe ≥30'],
+['Arousal','Arousal ต้องมี EEG เปลี่ยนความถี่ฉับพลันนานอย่างน้อยเท่าใด?',['3 วินาที','1 วินาที','5 วินาที','10 วินาที'],'และต้องมีหลับคงที่อย่างน้อย 10 วินาทีก่อนหน้า'],
+['Cardiac','การบันทึก ECG ใน PSG ตาม AASM (recommended) คือ?',['Single modified lead II ติดที่ลำตัว','12-lead','Lead aVR','ติดที่ข้อมือทั้งสองข้าง'],'v3 เพิ่ม modified lead I บนลำตัวเป็น OPTIONAL'],
+['PAP','CPAP titration เริ่มต้นที่แรงดันเท่าใด (เด็กและผู้ใหญ่)?',['4 cmH2O','2 cmH2O','8 cmH2O','10 cmH2O'],'สูงสุด 15 cmH2O ในเด็ก <12 ปี และ 20 cmH2O ในผู้ใหญ่'],
+['PAP','ประโยชน์ของ Expiratory Pressure Relief (EPR) คือ?',['ทำให้หายใจออกง่ายขึ้น','ทำให้ AHI ลดมากกว่า CPAP ปกติ','ใช้แทน humidifier ได้','ทำให้เครื่องเงียบลง'],'EPR ลดแรงดันช่วงหายใจออกเพื่อความสบาย'],
+['PAP','Ramp function ในเครื่อง CPAP มีประโยชน์อย่างไร?',['ช่วยให้เริ่มหลับง่ายขึ้นด้วยแรงดันต่ำแล้วค่อยเพิ่ม','ลดลมรั่วจากหน้ากาก','เพิ่มความชื้น','บันทึกค่า AHI'],'Ramp เริ่มจากแรงดันต่ำแล้วค่อยๆ เพิ่มถึงค่าที่ตั้งไว้'],
+['MSLT/MWT','การตรวจ MSLT มาตรฐานให้ผู้ป่วยงีบกี่ครั้ง ห่างกันเท่าใด?',['5 ครั้ง ห่างกัน 2 ชั่วโมง','4 ครั้ง ห่างกัน 1 ชั่วโมง','3 ครั้ง ห่างกัน 3 ชั่วโมง','5 ครั้ง ห่างกัน 30 นาที'],'ฉบับสั้น 4 ครั้งใช้เมื่อพบ SOREMP ≥2 ครั้งแล้ว'],
+['MSLT/MWT','MWT มาตรฐานทดสอบกี่ครั้ง ครั้งละกี่นาที?',['4 ครั้ง ครั้งละ 40 นาที','5 ครั้ง ครั้งละ 20 นาที','4 ครั้ง ครั้งละ 20 นาที','3 ครั้ง ครั้งละ 60 นาที'],'MWT วัดความสามารถในการคงการตื่น ห่างกันทุก 2 ชั่วโมง'],
+['Clinical','Sleep spindle มากผิดปกติ มักสัมพันธ์กับยาใด?',['Benzodiazepines','Beta-blockers','Antihistamine รุ่นใหม่','Proton pump inhibitors'],'Benzodiazepine และ barbiturate เพิ่ม spindle activity']
+].map(r=>mk('E',r));
+const H=[
+['Staging','กรอบคือ slow wave ที่ผ่านเกณฑ์ (0.5–2 Hz, >75 µV) และพบ spindle ใน epoch ไม่มี arousal ควร score เป็นอะไร?',['Stage N2','Stage N3','Stage N1','ครึ่ง epoch เป็น N3'],'Slow wave รวม 2.5 + 2 = 4.5 วินาที = 15% (<20% หรือ <6 วินาที) จึงยังไม่ถึง N3 → N2','n3calc'],
+['Respiratory','Event ในรูปคืออะไร?',['Obstructive apnea','Central apnea','Mixed apnea','Hypopnea'],'Flow แบน ≥90% นาน 20 วินาที แต่ chest/abdomen ยังขยับ (สวนทางกัน = paradoxical) → obstructive','osa'],
+['Respiratory','Event ในรูปคืออะไร?',['Central apnea','Obstructive apnea','Mixed apnea','Hypopnea'],'Flow และ effort หายไปพร้อมกันตลอด event → central','central'],
+['Respiratory','Event ในรูปคืออะไร?',['Mixed apnea','Central apnea','Obstructive apnea','Central apnea ตามด้วย hypopnea'],'ช่วงแรกไม่มี effort แล้ว effort กลับมาขณะ flow ยังแบน → mixed','mixed'],
+['Respiratory','รูปแบบการหายใจในรูปคืออะไร?',['Cheyne-Stokes breathing','Biot’s breathing','Kussmaul breathing','Obstructive apnea ซ้ำๆ'],'Central apnea สลับ crescendo-decrescendo, cycle ≥40 วินาที (ในรูป ~60 วินาที)','csb'],
+['AASM v3','Event ในรูป (N-press ลด 40% นาน 14 วินาที SpO2 95→92%) score ตาม AASM v3 อย่างไร?',['เป็น hypopnea ตาม rule 1A (recommended) แต่ไม่เข้า rule 1B (≥4%)','ไม่เป็น hypopnea เพราะไม่มี arousal','เป็น apnea เพราะลดเกิน 30%','เป็น RERA'],'1A: ≥30%, ≥10 วินาที + desat ≥3% หรือ arousal ✓ · 1B (≥4%) ซึ่ง v3 ให้เป็น OPTIONAL ✗','hypop'],
+['Movement','จากรูป LM 4 ครั้ง ข้อใดถูก?',['ไม่เป็น PLM series เพราะมีเพียง 3 LM ติดกันที่ห่าง 5–90 วินาที','เป็น PLM series เพราะมี LM ครบ 4 ครั้ง','เป็น PLM series เพราะทุก LM ยาว 0.5–10 วินาที','ไม่เป็น เพราะต้องห่างกันไม่เกิน 30 วินาที'],'ช่วงห่าง 100 วินาที (>90) ตัด series ทำให้เหลือ 3 LM ติดกัน (ต้อง ≥4)','plm'],
+['Report','จาก hypnogram (ปิดไฟ 22:00) REM latency เท่ากับเท่าใด?',['90 นาที','110 นาที','20 นาที','128 นาที'],'Sleep onset 22:20 ถึง REM แรก 23:50 = 90 นาที (110 คือนับจากปิดไฟ ซึ่งผิด)','hypno'],
+['Report','ปิดไฟ 22:00 เปิดไฟ 06:00 sleep onset 22:30 WASO 50 นาที Sleep efficiency เท่าใด?',['83%','89%','94%','80%'],'TIB 480, TST = 480 − 30 − 50 = 400 → 400/480 = 83% (89% คือหารด้วย SPT ผิด)'],
+['Respiratory','TST 6 ชม. TIB 7 ชม. พบ OA 30, CA 6, MA 4, hypopnea 50 ครั้ง AHI และความรุนแรงคือ?',['15 ครั้ง/ชม. – Moderate','12.9 ครั้ง/ชม. – Mild','13.3 ครั้ง/ชม. – Mild','90 ครั้ง – Severe'],'AHI = (30+6+4+50) ÷ TST 6 = 15 → Moderate (หาร TIB หรือไม่นับ central/mixed = ผิด)'],
+['PAP','Split-night: ตรวจช่วงแรก 2 ชม. พบ OA 30 และ hypopnea 90 ครั้ง ยังไม่เข้า REM ควรทำอย่างไร?',['เริ่ม CPAP titration','รอให้เข้า REM ก่อน','รอครบ 3 ชม. ก่อน','โทรถามแพทย์ก่อนเสมอ'],'AHI = 120/2 = 60 (≥40) และตรวจครบ 2 ชม. → เริ่มได้ (ต้องเหลือเวลา titration ≥3 ชม.)'],
+['PAP','CPAP เพิ่มถึง 15 cmH2O ไม่มี apnea/hypopnea แล้ว แต่ TcCO2 58 mmHg และ SpO2 ~86% ควรทำอย่างไร?',['เปลี่ยนเป็น BPAP titration','ให้ออกซิเจนเสริมทันที','เพิ่ม CPAP อีก 2–3 cmH2O','เปลี่ยนเป็น ASV titration'],'Event คุมได้แล้วแต่ยังมี hypoventilation (CO2 สูง) → BPAP ช่วยเพิ่มการหายใจ ให้ O2 อย่างเดียวอาจทำให้ CO2 สูงขึ้น'],
+['PAP','Optimal titration ตาม AASM หมายถึงข้อใด?',['RDI <5 นาน ≥15 นาที รวม supine REM ที่ไม่ถูก arousal ขัด','RDI <10 นาน ≥15 นาที รวม supine REM','RDI ≤10 หรือลด 50% ถ้า baseline <15','RDI ลด 75% จาก baseline แต่ยังไม่ <10'],'ข้อ 3 = good titration, ข้อ 4 = adequate titration'],
+['PAP','ข้อใด ไม่ใช่ เกณฑ์เพิ่ม CPAP ในผู้ป่วยอายุ ≥12 ปี (ภายใน ≥5 นาที)?',['พบ obstructive apnea 1 ครั้ง','พบ obstructive apnea ≥2 ครั้ง','พบ hypopnea ≥3 ครั้ง','พบ RERA ≥5 ครั้ง'],'OA 1 ครั้ง เป็นเกณฑ์ของเด็ก <12 ปี ผู้ใหญ่ใช้ OA ≥2, hypopnea ≥3, RERA ≥5, กรนดัง ≥3 นาที'],
+['PAP','ข้อใดถูกเกี่ยวกับ BPAP titration ในผู้ใหญ่?',['เริ่ม IPAP 8 / EPAP 4 และ IPAP–EPAP ห่างกัน 4–10 cmH2O','เริ่ม IPAP 4 / EPAP 4','IPAP สูงสุด 20 cmH2O ในผู้ใหญ่','IPAP–EPAP ห่างได้ไม่จำกัด'],'IPAP สูงสุด 30 cmH2O ในผู้ใหญ่ (20 ในเด็ก)'],
+['PAP','ระหว่าง titration ควรเพิ่มออกซิเจนเมื่อใด?',['SpO2 ≤88% นาน ≥5 นาที ทั้งที่คุม event ได้แล้ว','SpO2 <95% ครั้งแรกที่พบ','พบ desat ≥3% จาก hypopnea','ก่อนเริ่ม CPAP ทุกราย'],'เริ่ม 1 L/min เพิ่มครั้งละ 1 L/min ทุก ≥15 นาที'],
+['AASM v3','ใน AASM v3 การ score hypopnea ด้วยเกณฑ์ desat ≥4% (rule 1B) มีสถานะอะไร?',['OPTIONAL','RECOMMENDED','ACCEPTABLE (เหมือน v2.6)','ถูกยกเลิก'],'v3 เปลี่ยนจาก ACCEPTABLE เป็น OPTIONAL'],
+['AASM v3','AASM v3 กำหนด high-frequency filter ของ ECG เป็นเท่าใด?',['100 Hz','35 Hz','70 Hz','15 Hz'],'v3 ปรับ ECG high filter เป็น 100 Hz (35 Hz คือของ EEG)'],
+['AASM v3','ตาม AASM v3 video ต้อง sync กับ PSG ภายในเท่าใด?',['1 วินาที','5 วินาที','1 epoch','10 วินาที'],'v3 กำหนด video synchronized ภายใน 1 วินาที'],
+['Artifact','EEG ทุก channel มีสัญญาณรบกวนความถี่สม่ำเสมอ ในห้องตรวจประเทศไทย น่าจะเป็นความถี่ใด?',['50 Hz','60 Hz','35 Hz','13 Hz'],'ไฟบ้านไทย 50 Hz (60 Hz คือของสหรัฐฯ) ควรตรวจ impedance และสายดินก่อนใช้ notch'],
+['Arousal','Epoch Stage R พบ EEG เปลี่ยนเป็น alpha 4 วินาที แต่ chin EMG ไม่เพิ่ม ควร score อย่างไร?',['ไม่ score arousal','Score arousal','Score เป็น Stage W','Score RERA'],'Arousal ใน REM ต้องมี chin EMG เพิ่มพร้อมกันนาน ≥1 วินาที'],
+['Arousal','ผู้ป่วยอยู่ N2 ได้ 8 วินาที แล้ว EEG เปลี่ยนเป็น alpha 5 วินาที ข้อใดถูก?',['ไม่ score arousal เพราะหลับคงที่ไม่ถึง 10 วินาที','Score arousal เพราะ alpha ≥3 วินาที','Score arousal ถ้ามี chin EMG เพิ่ม','Score เป็น Stage W ทันที'],'ต้องมีหลับคงที่ ≥10 วินาทีก่อน arousal'],
+['Staging','หลัง arousal ใน Stage R พบ LAMF และ slow eye movement แต่ chin EMG ยังต่ำ epoch ถัดไปควร score เป็นอะไร?',['Stage N1','Stage W','Stage R','Stage N2'],'จบ Stage R เมื่อมี arousal ตามด้วย LAMF + SEM → N1 แม้ chin ยังต่ำ'],
+['MSLT/MWT','MSLT nap: ปิดไฟ 10:00 หลับ epoch แรก 10:06 ควรสิ้นสุด nap นี้เวลาใด?',['10:21','10:20','10:16','10:26'],'มีการหลับ ให้ตรวจต่อ 15 นาทีนับจาก epoch แรกของการหลับ (10:06 + 15)'],
+['MSLT/MWT','MSLT 5 naps sleep latency 6, 3, 0, 20 (ไม่หลับ), 2.5 นาที Mean sleep latency เท่าใด?',['6.3 นาที','7.9 นาที','3.8 นาที','5.4 นาที'],'(6+3+0+20+2.5) ÷ 5 = 6.3 นาที (nap ที่ไม่หลับนับเป็น 20 นาที)'],
+['Technician','ผู้ป่วยบอกว่าทนการติดอุปกรณ์ไม่ได้ ข้อใด ไม่ เหมาะสม?',['เห็นด้วยและแจ้งแพทย์ขอยุติการตรวจทันที','อธิบายประโยชน์ที่จะได้จากการตรวจ','สะท้อนความรู้สึกและเข้าใจความลำบากของผู้ป่วย','ให้ความมั่นใจจากประสบการณ์ว่าส่วนใหญ่หลับได้ดีกว่าที่คิด'],'ควรรับฟังและให้ข้อมูลก่อน ไม่ใช่ยุติทันที'],
+['Respiratory','Hypoventilation ในผู้ใหญ่ score เมื่อใด?',['PaCO2 (หรือ surrogate) >55 mmHg นาน ≥10 นาที','PaCO2 >45 mmHg นาน 1 นาที','SpO2 <90% นาน ≥5 นาที','EtCO2 >40 mmHg'],'หรือเพิ่ม ≥10 mmHg จนเกิน 50 mmHg นาน ≥10 นาที'],
+['Respiratory','Event: ลมแบนลง (flow limitation) effort เพิ่มขึ้นนาน 12 วินาที แล้วจบด้วย arousal SpO2 ไม่ลด nasal pressure ลด 20% คือ?',['RERA','Hypopnea','Obstructive apnea','ไม่ score อะไร'],'ลดไม่ถึง 30% จึงไม่ใช่ hypopnea แต่มี effort เพิ่ม ≥10 วินาทีจบด้วย arousal = RERA']
+].map(r=>mk('H',r));
+function mk(d,[t,q,o,e,img]){return {d,t,q,o,e,img}}
+
+const SETS=[
+{id:1,name:'30 ข้อ · ชุด 1',n:30,lv:'E'},
+{id:2,name:'30 ข้อ · ชุด 2',n:30,lv:'H'},
+{id:3,name:'50 ข้อ · ชุด 1',n:50,lv:'E'},
+{id:4,name:'50 ข้อ · ชุด 2',n:50,lv:'H'},
+{id:5,name:'100 ข้อ · รวม',n:100,lv:'M'}];
+const LVN={E:'ง่าย',H:'ยาก',M:'กลาง'};
+const LVD={E:'ถามตรง ทบทวนบทเรียน',H:'มีตัวหลอก คำนวณ และ case',M:'ง่ายและยากคละกัน'};
+const DEMO=10, MIN_PER_Q=1.2, L='ABCD';
+const app=document.getElementById('app'), mask=document.getElementById('mask'), sheet=document.getElementById('sheet');
+let S=null, tick=null;
+
+const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const svgCache={}, fig=k=>k?'<figure class="fig">'+(svgCache[k]||(svgCache[k]=IMG[k]()))+'<figcaption>'+CAP[k]+' · ภาพวาดจำลองเพื่อฝึก</figcaption></figure>':'';
+
+function pick(set){
+  const r=rnd(set.id*7919);
+  let qs=set.lv==='E'?shuffle(E,r).slice(0,DEMO):set.lv==='H'?shuffle(H,r).slice(0,DEMO):shuffle(shuffle(E,r).slice(0,5).concat(shuffle(H,r).slice(0,5)),r);
+  return qs.map(q=>{const order=shuffle([0,1,2,3]);return {...q,o:order.map(k=>q.o[k]),a:order.indexOf(0)}});
+}
+
+const hyp=()=>{
+  const lv={W:12,R:30,N1:48,N2:66,N3:84},seq='W W N1 N2 N3 N3 N2 R N2 N2 N3 N2 R R N2 W N1 N2 R R N2 N2 R R R W'.split(' '),w=280/seq.length;let d='',rem='';
+  seq.forEach((s,i)=>{const x=40+i*w,y=lv[s];d+=(i?'L':'M')+x.toFixed(1)+' '+y+' L'+(x+w).toFixed(1)+' '+y+' ';if(s==='R')rem+='<line x1="'+x.toFixed(1)+'" y1="'+y+'" x2="'+(x+w).toFixed(1)+'" y2="'+y+'" stroke="#e4572e" stroke-width="5" stroke-linecap="round"/>'});
+  const lab=Object.entries(lv).map(([k,y])=>'<text x="0" y="'+(y+4)+'" fill="#fff" opacity=".7" font-size="11">'+k+'</text><line x1="34" x2="320" y1="'+y+'" y2="'+y+'" stroke="#fff" stroke-opacity=".1"/>').join('');
+  return '<svg class="hyp" viewBox="0 0 320 96" preserveAspectRatio="none" role="img" aria-label="Hypnogram">'+lab+'<path d="'+d+'" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/>'+rem+'</svg>';
+};
+
+function card(s){const b=store.get('best'+s.id);return '<button class="set" data-id="'+s.id+'"><div class="badge">'+s.n+'<span>ข้อ</span></div><div><b>'+s.name+'<span class="lv '+s.lv+'">'+LVN[s.lv]+'</span></b><em>'+LVD[s.lv]+' · '+Math.round(s.n*MIN_PER_Q)+' นาที</em></div><div class="best">'+(b!=null?'ดีที่สุด<strong>'+b+'%</strong>':'<span class="go">›</span>')+'</div></button>'}
+function home(){
+  stop();
+  app.innerHTML='<div class="hero"><small>Sleep Technician · ระดับ Basic</small><h1>ฝึกทำข้อสอบ PSG</h1><p>ตัวเลขตาม AASM Scoring Manual v3 (2023)</p>'+hyp()+'</div>'+
+  '<div class="wrap"><p class="note">Mockup: แต่ละชุดมีข้อตัวอย่าง '+DEMO+' ข้อ (คลังง่าย '+E.length+' · ยาก '+H.length+' ข้อ)</p>'+
+  '<div class="grp">30 ข้อ</div>'+card(SETS[0])+card(SETS[1])+'<div class="grp">50 ข้อ</div>'+card(SETS[2])+card(SETS[3])+'<div class="grp">จำลองสอบจริง</div>'+card(SETS[4])+'</div>';
+  app.querySelectorAll('.set').forEach(b=>b.onclick=()=>intro(SETS.find(s=>s.id==b.dataset.id)));
+  scrollTo(0,0);
+}
+
+function intro(set){
+  const sec=Math.round(DEMO*MIN_PER_Q*60);
+  app.innerHTML='<div class="top"><button class="back" aria-label="กลับ">‹</button><div class="ttl">'+set.name+'</div></div>'+
+  '<div class="wrap"><h1 style="font-size:26px">'+set.name+' <span class="lv '+set.lv+'" style="font-size:14px">'+LVN[set.lv]+'</span></h1><p style="margin:0;color:var(--mute)">'+LVD[set.lv]+'</p>'+
+  '<div class="facts"><div><b>'+DEMO+'</b><span>ข้อ (mockup)</span></div><div><b>'+fmt(sec)+'</b><span>นาที</span></div><div><b>4</b><span>ตัวเลือก/ข้อ</span></div></div>'+
+  '<ul class="rules"><li>นาฬิกาเริ่มจับเวลาทันทีที่กดเริ่ม</li><li>ข้ามข้อและกลับมาแก้คำตอบได้ก่อนส่ง</li><li>เฉลยและคะแนนจะแสดงหลังกดส่งคำตอบ</li><li>หมดเวลาระบบจะส่งคำตอบให้อัตโนมัติ</li></ul>'+
+  '<p class="note">ฉบับเต็ม: '+set.n+' ข้อ เวลา '+Math.round(set.n*MIN_PER_Q)+' นาที (1.2 นาที/ข้อ)</p>'+
+  '<button class="btn" id="start">เริ่มทำข้อสอบ</button></div>';
+  app.querySelector('.back').onclick=home;
+  document.getElementById('start').onclick=()=>start(set,sec);
+  scrollTo(0,0);
+}
+
+function start(set,sec){
+  S={set,qs:pick(set),ans:Array(DEMO).fill(null),cur:0,left:sec,total:sec,t0:Date.now(),timeout:false};
+  exam();
+  stop();tick=setInterval(()=>{S.left=S.total-Math.floor((Date.now()-S.t0)/1000);const el=document.getElementById('tm');if(el){el.textContent=fmt(S.left);el.classList.toggle('low',S.left<=120)}if(S.left<=0){S.timeout=true;finish()}},1000);
+}
+function stop(){if(tick){clearInterval(tick);tick=null}}
+
+function exam(){
+  const q=S.qs[S.cur],done=S.ans.filter(a=>a!=null).length,last=S.cur===DEMO-1;
+  app.innerHTML='<div class="top"><button class="back" aria-label="ออกจากข้อสอบ">✕</button><div class="ttl">'+S.set.name+' · ตอบแล้ว '+done+'/'+DEMO+'</div><div class="timer'+(S.left<=120?' low':'')+'" id="tm">'+fmt(S.left)+'</div></div>'+
+  '<div class="prog"><i style="width:'+(done/DEMO*100)+'%"></i></div>'+
+  '<div class="wrap"><div class="qnum"><span>ข้อ '+(S.cur+1)+' จาก '+DEMO+'</span><span><span class="tag">'+q.t+'</span>'+(S.set.lv==='M'?' <span class="lv '+q.d+'">'+LVN[q.d]+'</span>':'')+'</span></div>'+
+  '<p class="qtext">'+q.q+'</p>'+fig(q.img)+
+  q.o.map((o,i)=>'<button class="opt'+(S.ans[S.cur]===i?' sel':'')+'" data-i="'+i+'"><span class="l">'+L[i]+'</span><span>'+o+'</span></button>').join('')+
+  '<div class="dots">'+S.qs.map((_,i)=>'<button class="'+(S.ans[i]!=null?'ans ':'')+(i===S.cur?'cur':'')+'" data-j="'+i+'" aria-label="ไปข้อ '+(i+1)+'">'+(i+1)+'</button>').join('')+'</div></div>'+
+  '<div class="foot"><button class="btn2" id="prev"'+(S.cur?'':' disabled style="opacity:.4"')+'>‹ ก่อนหน้า</button><button class="btn2" id="next">'+(last?'ทบทวน':'ถัดไป ›')+'</button><button class="btn send" id="send">ส่งคำตอบ</button></div>';
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.ans[S.cur]=+b.dataset.i;exam()});
+  app.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>{S.cur=+b.dataset.j;exam();scrollTo(0,0)});
+  document.getElementById('prev').onclick=()=>{if(S.cur){S.cur--;exam();scrollTo(0,0)}};
+  document.getElementById('next').onclick=()=>{if(!last){S.cur++}else{const u=S.ans.indexOf(null);S.cur=u<0?0:u}exam();scrollTo(0,0)};
+  document.getElementById('send').onclick=confirmSend;
+  app.querySelector('.back').onclick=()=>ask('ออกจากข้อสอบ?','คำตอบที่ทำไว้จะไม่ถูกบันทึก','ออก',home);
+}
+
+function confirmSend(){
+  const miss=S.ans.filter(a=>a==null).length;
+  ask(miss?'ยังไม่ได้ตอบ '+miss+' ข้อ':'ส่งคำตอบ?',miss?'ข้อที่ไม่ได้ตอบจะนับเป็นผิด ต้องการส่งเลยไหม?':'ตรวจคำตอบครบแล้ว กดส่งเพื่อดูคะแนนและเฉลย','ส่งคำตอบ',finish);
+}
+function ask(h,p,ok,fn){
+  sheet.innerHTML='<h3>'+h+'</h3><p>'+p+'</p><div class="row"><button class="btn2" id="mc">ยกเลิก</button><button class="btn" id="mo">'+ok+'</button></div>';
+  mask.classList.add('show');
+  document.getElementById('mc').onclick=()=>mask.classList.remove('show');
+  document.getElementById('mo').onclick=()=>{mask.classList.remove('show');fn()};
+}
+
+function finish(){
+  stop();mask.classList.remove('show');
+  const used=Math.min(S.total,Math.floor((Date.now()-S.t0)/1000));
+  const right=S.qs.filter((q,i)=>S.ans[i]===q.a).length,pct=Math.round(right/DEMO*100);
+  const b=store.get('best'+S.set.id);if(b==null||pct>b)store.set('best'+S.set.id,pct);
+  S.res={right,pct,used,filter:'all'};
+  result();scrollTo(0,0);
+}
+
+function result(){
+  const {right,pct,used,filter}=S.res,C=2*Math.PI*50;
+  const list=S.qs.map((q,i)=>({q,i,ok:S.ans[i]===q.a})).filter(x=>filter==='all'||(filter==='bad'?!x.ok:x.ok));
+  app.innerHTML='<div class="top"><button class="back" aria-label="หน้าแรก">‹</button><div class="ttl">ผลสอบ · '+S.set.name+'</div></div>'+
+  '<div class="score"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#e4572e" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">'+pct+'%</text></svg>'+
+  '<div><h2>'+right+' / '+DEMO+' คะแนน</h2><p>ใช้เวลา '+fmt(used)+' จาก '+fmt(S.total)+(S.timeout?' · หมดเวลา ส่งอัตโนมัติ':'')+'</p><p>ระดับ '+LVN[S.set.lv]+' · ผิด '+(DEMO-right)+' ข้อ</p></div></div>'+
+  '<div class="wrap"><div class="chips">'+[['all','ทั้งหมด '+DEMO],['bad','ตอบผิด '+(DEMO-right)],['ok','ตอบถูก '+right]].map(([k,t])=>'<button data-f="'+k+'" class="'+(filter===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+
+  (list.length?list.map(({q,i,ok})=>'<div class="rv"><h3><span class="mk '+(ok?'ok':'bad')+'">'+(ok?'✓':'✗')+'</span><span>'+(i+1)+'. '+q.q+'</span></h3>'+fig(q.img)+
+    (S.ans[i]==null?'<p class="miss">ไม่ได้ตอบ</p>':'')+
+    q.o.map((o,k)=>{const c=k===q.a,me=S.ans[i]===k;return '<div class="ro'+(c?' right':me?' wrong':'')+'"><span class="l">'+L[k]+'</span><span>'+o+'</span>'+(c?'<span class="s">เฉลย</span>':me?'<span class="s">คุณตอบ</span>':'')+'</div>'}).join('')+
+    '<div class="ex"><b>อธิบาย:</b> '+q.e+'</div></div>').join(''):'<p class="note">ไม่มีข้อในหมวดนี้</p>')+
+  '<div class="row"><button class="btn2" id="home">หน้าแรก</button><button class="btn" id="again">ทำชุดนี้ใหม่</button></div></div>';
+  app.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{S.res.filter=b.dataset.f;result()});
+  app.querySelector('.back').onclick=home;
+  document.getElementById('home').onclick=home;
+  document.getElementById('again').onclick=()=>intro(S.set);
+}
+
+home();
+}
+</script>
+</body>
+</html>
